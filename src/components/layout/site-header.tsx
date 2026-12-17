@@ -1,0 +1,119 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Menu, Phone, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { navLinks, site } from "@/config/site";
+import { trackConversion } from "@/lib/analytics";
+import { cn } from "@/lib/utils";
+
+export function SiteHeader() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  return (
+    <header
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 transition-all duration-300",
+        scrolled || open ? "bg-alabaster/90 shadow-[0_1px_0_var(--line)] backdrop-blur-xl" : "bg-transparent",
+      )}
+    >
+      <div className="container-page flex h-16 items-center justify-between sm:h-20">
+        <Link href="/" className="flex items-center gap-3" onClick={() => setOpen(false)}>
+          <span className="relative size-10 overflow-hidden rounded-full border border-line bg-white sm:size-11">
+            <Image src="/images/hospital-3d.png" alt="" fill sizes="44px" className="object-cover" priority />
+          </span>
+          <span className="leading-tight">
+            <span className="block text-[1.05rem] font-extrabold tracking-tight">Shantilal Hospital</span>
+            <span className="eyebrow block !text-[0.6rem]">Bagh Amberpet · 24/7</span>
+          </span>
+        </Link>
+
+        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+          {navLinks.map((l) => {
+            const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
+            return (
+              <Link
+                key={l.href}
+                href={l.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "rounded-full px-4 py-2 text-sm font-semibold transition-colors hover:bg-ink/5",
+                  active ? "text-ink" : "text-muted",
+                  l.href === "/emergency" && "text-red-700",
+                )}
+              >
+                {l.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <a
+            href={`tel:${site.phone.tel}`}
+            onClick={() => trackConversion("call", { placement: "header" })}
+            className="btn btn-dark hidden !px-5 !py-2.5 sm:inline-flex"
+          >
+            <Phone className="size-4" aria-hidden />
+            {site.phone.display}
+          </a>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((v) => !v)}
+            className="grid size-11 place-items-center rounded-full border border-line bg-white lg:hidden"
+          >
+            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="mobile-menu"
+        hidden={!open}
+        className="h-[calc(100dvh-4rem)] overflow-y-auto bg-alabaster px-5 pb-10 lg:hidden"
+      >
+        <nav aria-label="Mobile" className="flex flex-col">
+          {navLinks.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              onClick={() => setOpen(false)}
+              className="border-b border-line py-5 text-3xl font-extrabold tracking-tight"
+            >
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+        <p className="eyebrow mt-8">Open 24 hours</p>
+        <a
+          href={`tel:${site.phone.tel}`}
+          onClick={() => trackConversion("call", { placement: "mobile_menu" })}
+          className="mt-2 block font-mono text-xl font-bold"
+        >
+          {site.phone.display}
+        </a>
+      </div>
+    </header>
+  );
+}

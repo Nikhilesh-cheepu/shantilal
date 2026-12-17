@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+:root {
+  --alabaster: #f3f1ea;
+  --paper: #ffffff;
+  --obsidian: #0a0d14;
+  --midnight: #0f141f;
+  --ink: #14161a;
+  --muted: #525866;
+  --line: rgba(20, 22, 26, 0.12);
+  --gold: #d97706;
+  --gold-soft: #f59e0b;
+  --blue: #2563eb;
+  --blue-deep: #1d4ed8;
+  --emerald: #0d9488;
+  --emerald-soft: #10b981;
+}
+
+@theme inline {
+  --color-alabaster: var(--alabaster);
+  --color-paper: var(--paper);
+  --color-obsidian: var(--obsidian);
+  --color-midnight: var(--midnight);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-trust: var(--blue);
+  --color-trust-deep: var(--blue-deep);
+  --color-emerald: var(--emerald);
+  --color-emerald-soft: var(--emerald-soft);
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --animate-marquee: marquee var(--marquee-duration, 60s) linear infinite;
+  --animate-pulse-ring: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.8); opacity: 0.8; }
+  80%, 100% { transform: scale(2.2); opacity: 0; }
+}
+
+html {
+  scroll-behavior: auto;
+  background: var(--alabaster);
+}
+
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+body {
+  background: var(--alabaster);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: var(--ink); color: var(--alabaster); }
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Pre-hydration hidden state for GSAP-driven reveals (class added by inline script, never under reduced motion). */
+html.gsap-ready [data-reveal],
+html.gsap-ready [data-hero],
+html.gsap-ready [data-batch] > * {
+  opacity: 0;
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+
+  .eyebrow {
+    @apply font-mono text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-muted;
+  }
+  .eyebrow-light { @apply text-white/60; }
+
+  .display {
+    @apply font-sans font-extrabold tracking-tight leading-[1.02] text-ink;
+  }
+  .display em, .serif-accent {
+    @apply font-serif font-normal italic tracking-normal;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition duration-200 active:scale-[0.98];
+  }
+  .btn-primary { @apply bg-trust text-white shadow-[0_8px_24px_-8px_rgba(37,99,235,0.6)] hover:bg-trust-deep; }
+  .btn-dark { @apply bg-obsidian text-white hover:bg-ink; }
+  .btn-light { @apply bg-white text-ink hover:bg-alabaster; }
+  .btn-ghost { @apply border border-ink/15 bg-transparent text-ink hover:bg-ink hover:text-white; }
+  .btn-ghost-light { @apply border border-white/25 bg-transparent text-white hover:bg-white hover:text-obsidian; }
+  .btn-whatsapp { @apply bg-[#128c4a] text-white hover:bg-[#0e7a40]; }
+
+  .card {
+    @apply rounded-3xl border border-line bg-paper;
+  }
+
+  .section { @apply py-20 sm:py-28; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.gsap-ready [data-reveal],
+  html.gsap-ready [data-hero],
+  html.gsap-ready [data-batch] > * { opacity: 1 !important; }
+  .marquee-track { animation: none !important; }
+}
