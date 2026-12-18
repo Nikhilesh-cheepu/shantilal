@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { ArrowRight, BedDouble, ClipboardList, FlaskConical, Lock, Pill, ReceiptIndianRupee, ShieldCheck, Sparkles, Stethoscope } from "lucide-react";
 import { PendingOverlay } from "@/components/staff/pending-overlay";
@@ -28,6 +29,7 @@ function greeting() {
 }
 
 async function Picker() {
+  await connection();
   const me = await getStaff();
   const open = openAccess();
   const day = todayIST();
