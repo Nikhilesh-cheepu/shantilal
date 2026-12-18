@@ -32,7 +32,7 @@ export function DepartmentsDirectory({ items }: { items: Item[] }) {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search a department, doctor or condition…"
-          className="w-full rounded-full border border-line bg-white py-4 pl-14 pr-6 text-[0.95rem] outline-none focus:border-trust focus:ring-4 focus:ring-trust/10"
+          className="w-full rounded-full border border-line bg-white py-4 pl-14 pr-6 text-base outline-none pointer-fine:text-[0.95rem] focus:border-trust focus:ring-4 focus:ring-trust/10"
         />
       </label>
       <p className="mt-4 font-mono text-xs text-muted" aria-live="polite">

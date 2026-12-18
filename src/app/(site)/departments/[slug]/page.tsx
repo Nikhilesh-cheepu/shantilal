@@ -43,7 +43,7 @@ export default async function DepartmentPage({ params }: Props) {
 
   return (
     <>
-      <section className="relative overflow-hidden pt-32 pb-16 sm:pt-40 sm:pb-24">
+      <section className="relative overflow-hidden pt-32 pb-16 sm:pt-40 sm:pb-24 short:pt-24 short:pb-10">
         <div className="pointer-events-none absolute -right-32 -top-32 size-[520px] rounded-full bg-trust/10 blur-3xl" />
         <div className="container-page relative grid gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
           <div>
@@ -177,7 +177,7 @@ export default async function DepartmentPage({ params }: Props) {
               <DepartmentCard key={p.slug} href={`/departments/${p.slug}`} title={p.label} blurb={p.headline} icon={p.icon} />
             ))}
           </div>
-          <Link href="/departments" className="mt-8 inline-block font-semibold underline underline-offset-4">
+          <Link href="/departments" className="mt-8 inline-flex items-center font-semibold underline underline-offset-4 pointer-coarse:min-h-11">
             See all {roster.length} departments
           </Link>
         </div>

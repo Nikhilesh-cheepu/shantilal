@@ -63,6 +63,7 @@ export const viewport: Viewport = {
   themeColor: "#F3F1EA",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 // Enables the pre-hydration hidden state for GSAP reveals (skipped for reduced motion).
@@ -85,7 +86,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionBootstrap }} />
       </head>
-      <body className="flex min-h-screen flex-col bg-alabaster text-ink">
+      <body className="flex min-h-dvh flex-col bg-alabaster text-ink">
         {children}
         <Suspense>
           <AnalyticsProvider />

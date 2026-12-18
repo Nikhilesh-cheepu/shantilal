@@ -1,0 +1,439 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  RECEPTION
+  DOCTOR
+  PHARMACY
+  LAB
+  NURSE
+}
+
+enum ServiceKind {
+  CONSULTATION
+  LAB
+  SCAN
+  PROCEDURE
+  OTHER
+}
+
+enum BillLineKind {
+  CONSULTATION
+  MEDICINE
+  LAB
+  SCAN
+  PROCEDURE
+  ROOM
+  OTHER
+}
+
+enum BillStatus {
+  ACTIVE
+  CANCELLED
+}
+
+enum PayMode {
+  CASH
+  UPI
+  CARD
+  INSURANCE
+  OTHER
+}
+
+enum LabStatus {
+  ORDERED
+  SAMPLE_TAKEN
+  DONE
+  CANCELLED
+}
+
+enum AdmissionStatus {
+  ADMITTED
+  DISCHARGED
+}
+
+enum Sex {
+  MALE
+  FEMALE
+  OTHER
+}
+
+/// Language used on the patient's printed prescription (always alongside English).
+enum PrintLanguage {
+  EN
+  TE
+  HI
+}
+
+enum VisitStatus {
+  WAITING
+  IN_CONSULT
+  COMPLETED
+  DISPENSED
+  CANCELLED
+}
+
+enum MealTiming {
+  AFTER_FOOD
+  BEFORE_FOOD
+  ANY
+}
+
+model Staff {
+  id         String   @id @default(cuid())
+  name       String
+  username   String   @unique
+  pinHash    String
+  role       Role
+  /// Shown on prescriptions, e.g. "MBBS, D.Ortho".
+  credential String?
+  department String?
+  /// OPD consultation fee in paise (doctors only).
+  fee        Int?
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  visits     Visit[]     @relation("DoctorVisits")
+  checkIns   Visit[]     @relation("CheckedInBy")
+  dispenses  Visit[]     @relation("DispensedBy")
+  packs      RxPack[]
+  documents  Document[]
+  stockMoves StockMove[]
+  billsMade  Bill[]
+  payments   Payment[]
+  labReports LabOrder[]  @relation("LabReportedBy")
+  admissions Admission[] @relation("AdmittingDoctor")
+  wardNotes  WardNote[]
+}
+
+model Patient {
+  id        String        @id @default(cuid())
+  /// Hospital ID printed on the slip and encoded in the QR, e.g. SH-000123.
+  uhid      String        @unique
+  name      String
+  age       Int?
+  sex       Sex
+  phone     String
+  language  PrintLanguage @default(TE)
+  address   String?
+  createdAt DateTime      @default(now())
+
+  visits     Visit[]
+  documents  Document[]
+  bills      Bill[]
+  labOrders  LabOrder[]
+  admissions Admission[]
+
+  @@index([phone])
+  @@index([name])
+}
+
+model Visit {
+  id     String      @id @default(cuid())
+  /// Local calendar day (Asia/Kolkata) as YYYY-MM-DD — tokens restart daily.
+  day    String
+  token  Int
+  status VisitStatus @default(WAITING)
+
+  patientId     String
+  patient       Patient @relation(fields: [patientId], references: [id])
+  doctorId      String
+  doctor        Staff   @relation("DoctorVisits", fields: [doctorId], references: [id])
+  checkedInById String?
+  checkedInBy   Staff?  @relation("CheckedInBy", fields: [checkedInById], references: [id])
+
+  checkedInAt DateTime  @default(now())
+  startedAt   DateTime?
+  completedAt DateTime?
+
+  // Consultation
+  complaints   String[]
+  notes        String?
+  diagnosis    String?
+  tests        String[]
+  vitals       Json?
+  followUpDays Int?
+
+  // Pharmacy
+  dispensedAt   DateTime?
+  dispensedById String?
+  dispensedBy   Staff?    @relation("DispensedBy", fields: [dispensedById], references: [id])
+
+
+  items     RxItem[]
+  documents Document[]
+  bills     Bill[]
+  labOrders LabOrder[]
+
+  @@unique([day, token])
+  @@index([day, status])
+  @@index([doctorId, day])
+}
+
+model Medicine {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  /// Tablet, Capsule, Syrup, Injection, Ointment, Drops…
+  form      String   @default("Tablet")
+  stock     Int      @default(0)
+  lowStock  Int      @default(20)
+  /// Selling price per unit (tablet / bottle) in paise, GST included (MRP style).
+  price     Int      @default(0)
+  /// GST % on OPD counter sale. Medicines given to admitted patients are billed GST-free.
+  gstRate   Int      @default(5)
+  hsn       String   @default("3004")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  items RxItem[]
+  moves StockMove[]
+}
+
+model RxItem {
+  id         String     @id @default(cuid())
+  visitId    String
+  visit      Visit      @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  medicineId String?
+  medicine   Medicine?  @relation(fields: [medicineId], references: [id])
+  /// Name kept on the line so prescriptions survive medicine renames.
+  name       String
+  /// Morning-Afternoon-Night, e.g. "1-0-1". "SOS" for as-needed.
+  dose       String
+  days       Int
+  timing     MealTiming @default(AFTER_FOOD)
+  quantity   Int
+  note       String?
+  dispensed  Int        @default(0)
+  position   Int        @default(0)
+}
+
+/// Doctor's one-tap favourite bundles, e.g. "Fever pack".
+model RxPack {
+  id       String  @id @default(cuid())
+  name     String
+  doctorId String?
+  doctor   Staff?  @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  /// [{ medicineId, name, dose, days, timing }]
+  items    Json
+}
+
+model StockMove {
+  id         String   @id @default(cuid())
+  medicineId String
+  medicine   Medicine @relation(fields: [medicineId], references: [id])
+  change     Int
+  reason     String
+  visitId    String?
+  staffId    String?
+  staff      Staff?   @relation(fields: [staffId], references: [id])
+  createdAt  DateTime @default(now())
+
+  @@index([medicineId, createdAt])
+}
+
+model Document {
+  id           String     @id @default(cuid())
+  patientId    String
+  patient      Patient    @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  visitId      String?
+  visit        Visit?     @relation(fields: [visitId], references: [id])
+  labOrderId   String?
+  labOrder     LabOrder?  @relation(fields: [labOrderId], references: [id])
+  admissionId  String?
+  admission    Admission? @relation(fields: [admissionId], references: [id])
+  name         String
+  mime         String
+  size         Int
+  /// Stored in Postgres for now; move to object storage (e.g. Vercel Blob) before high volume.
+  data         Bytes
+  uploadedById String?
+  uploadedBy   Staff?     @relation(fields: [uploadedById], references: [id])
+  createdAt    DateTime   @default(now())
+
+  @@index([patientId, createdAt])
+}
+
+model Counter {
+  key   String @id
+  value Int    @default(0)
+}
+
+/// Price list for everything billable that isn't a medicine or a room.
+model Service {
+  id      String      @id @default(cuid())
+  name    String      @unique
+  kind    ServiceKind
+  /// Paise, GST included.
+  price   Int
+  gstRate Int         @default(0)
+  sac     String      @default("999311")
+  active  Boolean     @default(true)
+}
+
+model Bill {
+  id          String     @id @default(cuid())
+  /// e.g. SH/26-27/000123 — continuous per financial year, as GST requires.
+  number      String     @unique
+  status      BillStatus @default(ACTIVE)
+  patientId   String
+  patient     Patient    @relation(fields: [patientId], references: [id])
+  visitId     String?
+  visit       Visit?     @relation(fields: [visitId], references: [id])
+  admissionId String?
+  admission   Admission? @relation(fields: [admissionId], references: [id])
+  /// All money in paise.
+  gross       Int
+  discount    Int        @default(0)
+  total       Int
+  taxable     Int
+  gst         Int
+  note        String?
+  createdById String?
+  createdBy   Staff?     @relation(fields: [createdById], references: [id])
+  createdAt   DateTime   @default(now())
+  cancelledAt DateTime?
+
+  items    BillItem[]
+  payments Payment[]
+
+  @@index([createdAt])
+  @@index([patientId])
+}
+
+model BillItem {
+  id       String       @id @default(cuid())
+  billId   String
+  bill     Bill         @relation(fields: [billId], references: [id], onDelete: Cascade)
+  kind     BillLineKind
+  name     String
+  /// HSN for goods, SAC for services.
+  code     String?
+  qty      Int
+  /// Paise per unit, GST included.
+  rate     Int
+  gstRate  Int
+  amount   Int
+  position Int          @default(0)
+}
+
+model Payment {
+  id           String   @id @default(cuid())
+  /// e.g. RC/26-27/000045
+  receiptNo    String   @unique
+  billId       String
+  bill         Bill     @relation(fields: [billId], references: [id], onDelete: Cascade)
+  amount       Int
+  mode         PayMode
+  reference    String?
+  receivedById String?
+  receivedBy   Staff?   @relation(fields: [receivedById], references: [id])
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model LabOrder {
+  id           String      @id @default(cuid())
+  patientId    String
+  patient      Patient     @relation(fields: [patientId], references: [id])
+  visitId      String?
+  visit        Visit?      @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  admissionId  String?
+  admission    Admission?  @relation(fields: [admissionId], references: [id])
+  test         String
+  kind         ServiceKind @default(LAB)
+  status       LabStatus   @default(ORDERED)
+  orderedAt    DateTime    @default(now())
+  sampleAt     DateTime?
+  result       String?
+  abnormal     Boolean     @default(false)
+  reportedAt   DateTime?
+  reportedById String?
+  reportedBy   Staff?      @relation("LabReportedBy", fields: [reportedById], references: [id])
+  /// When the ordering doctor acknowledged the result.
+  seenAt       DateTime?
+
+  documents Document[]
+
+  @@index([status, orderedAt])
+  @@index([patientId])
+}
+
+model Ward {
+  id        String  @id @default(cuid())
+  name      String  @unique
+  /// Per-day room charge in paise.
+  dailyRate Int
+  /// ICU / CCU / NICU rooms are GST-exempt at any tariff.
+  icu       Boolean @default(false)
+  position  Int     @default(0)
+
+  beds Bed[]
+}
+
+model Bed {
+  id     String  @id @default(cuid())
+  wardId String
+  ward   Ward    @relation(fields: [wardId], references: [id], onDelete: Cascade)
+  label  String
+  active Boolean @default(true)
+
+  admissions Admission[]
+
+  @@unique([wardId, label])
+}
+
+model Admission {
+  id             String          @id @default(cuid())
+  /// e.g. IP/26-27/0042
+  number         String          @unique
+  status         AdmissionStatus @default(ADMITTED)
+  patientId      String
+  patient        Patient         @relation(fields: [patientId], references: [id])
+  doctorId       String
+  doctor         Staff           @relation("AdmittingDoctor", fields: [doctorId], references: [id])
+  bedId          String?
+  bed            Bed?            @relation(fields: [bedId], references: [id])
+  reason         String
+  attendant      String?
+  attendantPhone String?
+  admittedAt     DateTime        @default(now())
+  dischargedAt   DateTime?
+
+  // Discharge summary
+  finalDiagnosis String?
+  course         String?
+  procedures     String?
+  condition      String?
+  medicines      String?
+  advice         String?
+  followUp       String?
+
+  notes     WardNote[]
+  labOrders LabOrder[]
+  bills     Bill[]
+  documents Document[]
+
+  @@index([status])
+}
+
+model WardNote {
+  id          String    @id @default(cuid())
+  admissionId String
+  admission   Admission @relation(fields: [admissionId], references: [id], onDelete: Cascade)
+  staffId     String?
+  staff       Staff?    @relation(fields: [staffId], references: [id])
+  text        String?
+  /// { bp, pulse, temp, spo2, sugar }
+  vitals      Json?
+  createdAt   DateTime  @default(now())
+
+  @@index([admissionId, createdAt])
+}

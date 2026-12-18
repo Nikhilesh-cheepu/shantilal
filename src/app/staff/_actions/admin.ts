@@ -1,0 +1,121 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { db } from "@/lib/db";
+import { hashPin } from "@/lib/staff/pin";
+import { requireStaff } from "@/lib/staff/session";
+
+export type AdminState = { error?: string; ok?: string };
+
+const pinSchema = z.string().regex(/^\d{4,6}$/, "PIN must be 4–6 digits");
+
+export async function createStaff(
+  _prev: AdminState,
+  form: FormData,
+): Promise<AdminState> {
+  await requireStaff(["ADMIN"]);
+  const parsed = z
+    .object({
+      name: z.string().trim().min(2).max(80),
+      username: z
+        .string()
+        .trim()
+        .toLowerCase()
+        .regex(
+          /^[a-z0-9-]{3,40}$/,
+          "Username: 3–40 letters, numbers or dashes",
+        ),
+      role: z.enum(["ADMIN", "RECEPTION", "DOCTOR", "PHARMACY", "LAB", "NURSE"]),
+      pin: pinSchema,
+      credential: z.string().trim().max(80).optional(),
+      department: z.string().trim().max(80).optional(),
+    })
+    .safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message };
+
+  const { pin, ...rest } = parsed.data;
+  if (await db.staff.findUnique({ where: { username: rest.username } }))
+    return { error: "Username already taken" };
+  await db.staff.create({
+    data: {
+      ...rest,
+      credential: rest.credential || null,
+      department: rest.department || null,
+      pinHash: hashPin(pin),
+    },
+  });
+  revalidatePath("/staff/admin");
+  return { ok: `${rest.name} added` };
+}
+
+export async function resetPin(form: FormData) {
+  await requireStaff(["ADMIN"]);
+  const id = String(form.get("staffId"));
+  const pin = pinSchema.safeParse(String(form.get("pin") ?? ""));
+  if (!pin.success) return;
+  await db.staff.update({
+    where: { id },
+    data: { pinHash: hashPin(pin.data) },
+  });
+  revalidatePath("/staff/admin");
+}
+
+export async function toggleStaff(form: FormData) {
+  const me = await requireStaff(["ADMIN"]);
+  const id = String(form.get("staffId"));
+  if (id === me.id) return;
+  const s = await db.staff.findUnique({ where: { id } });
+  if (s) await db.staff.update({ where: { id }, data: { active: !s.active } });
+  revalidatePath("/staff/admin");
+}
+
+export async function createMedicine(
+  _prev: AdminState,
+  form: FormData,
+): Promise<AdminState> {
+  const me = await requireStaff(["ADMIN", "PHARMACY"]);
+  const parsed = z
+    .object({
+      name: z.string().trim().min(2).max(160),
+      form: z.string().trim().min(2).max(40),
+      stock: z.coerce.number().int().min(0).max(100000),
+      lowStock: z.coerce.number().int().min(0).max(100000),
+    })
+    .safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message };
+  if (await db.medicine.findUnique({ where: { name: parsed.data.name } }))
+    return { error: "Medicine already exists" };
+  const med = await db.medicine.create({ data: parsed.data });
+  if (med.stock > 0) {
+    await db.stockMove.create({
+      data: {
+        medicineId: med.id,
+        change: med.stock,
+        reason: "OPENING",
+        staffId: me.id,
+      },
+    });
+  }
+  revalidatePath("/staff/admin/stock");
+  return { ok: `${med.name} added` };
+}
+
+export async function addStock(form: FormData) {
+  const me = await requireStaff(["ADMIN", "PHARMACY"]);
+  const id = String(form.get("medicineId"));
+  const qty = Number(form.get("qty"));
+  if (!Number.isInteger(qty) || qty === 0 || Math.abs(qty) > 100000) return;
+  await db.$transaction([
+    db.medicine.update({ where: { id }, data: { stock: { increment: qty } } }),
+    db.stockMove.create({
+      data: {
+        medicineId: id,
+        change: qty,
+        reason: qty > 0 ? "PURCHASE" : "ADJUST",
+        staffId: me.id,
+      },
+    }),
+  ]);
+  revalidatePath("/staff/admin/stock");
+}

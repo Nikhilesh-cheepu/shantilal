@@ -31,7 +31,7 @@ export function SiteHeader() {
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-all duration-300",
+        "pt-safe fixed inset-x-0 top-0 z-50 transition-all duration-300",
         scrolled || open ? "bg-alabaster/90 shadow-[0_1px_0_var(--line)] backdrop-blur-xl" : "bg-transparent",
       )}
     >
@@ -55,7 +55,7 @@ export function SiteHeader() {
                 href={l.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-full px-4 py-2 text-sm font-semibold transition-colors hover:bg-ink/5",
+                  "inline-flex items-center rounded-full px-3 py-2 text-sm font-semibold transition-colors hover:bg-ink/5 pointer-coarse:min-h-11 xl:px-4",
                   active ? "text-ink" : "text-muted",
                   l.href === "/emergency" && "text-red-700",
                 )}
@@ -70,7 +70,7 @@ export function SiteHeader() {
           <a
             href={`tel:${site.phone.tel}`}
             onClick={() => trackConversion("call", { placement: "header" })}
-            className="btn btn-dark hidden !px-5 !py-2.5 sm:inline-flex"
+            className="btn btn-dark hidden !px-5 !py-2.5 sm:inline-flex pointer-coarse:min-h-11"
           >
             <Phone className="size-4" aria-hidden />
             {site.phone.display}
@@ -91,25 +91,25 @@ export function SiteHeader() {
       <div
         id="mobile-menu"
         hidden={!open}
-        className="h-[calc(100dvh-4rem)] overflow-y-auto bg-alabaster px-5 pb-10 lg:hidden"
+        className="container-page h-[calc(100dvh-4rem-env(safe-area-inset-top,0px))] overflow-y-auto overscroll-contain bg-alabaster pb-[calc(2.5rem+env(safe-area-inset-bottom,0px))] sm:h-[calc(100dvh-5rem-env(safe-area-inset-top,0px))] lg:hidden"
       >
-        <nav aria-label="Mobile" className="flex flex-col">
+        <nav aria-label="Mobile" className="flex flex-col short:grid short:grid-cols-2 short:gap-x-8">
           {navLinks.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               onClick={() => setOpen(false)}
-              className="border-b border-line py-5 text-3xl font-extrabold tracking-tight"
+              className="border-b border-line py-5 text-3xl font-extrabold tracking-tight short:py-3 short:text-xl"
             >
               {l.label}
             </Link>
           ))}
         </nav>
-        <p className="eyebrow mt-8">Open 24 hours</p>
+        <p className="eyebrow mt-8 short:mt-4">Open 24 hours</p>
         <a
           href={`tel:${site.phone.tel}`}
           onClick={() => trackConversion("call", { placement: "mobile_menu" })}
-          className="mt-2 block font-mono text-xl font-bold"
+          className="mt-2 inline-flex min-h-11 items-center font-mono text-xl font-bold"
         >
           {site.phone.display}
         </a>

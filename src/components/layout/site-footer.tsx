@@ -6,8 +6,8 @@ import { pages } from "@/data/departments";
 
 export function SiteFooter() {
   return (
-    <footer className="bg-obsidian pb-28 text-white md:pb-0">
-      <div className="container-page grid gap-12 py-16 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+    <footer className="bg-obsidian pb-[calc(6rem+env(safe-area-inset-bottom,0px))] text-white md:pb-[env(safe-area-inset-bottom,0px)]">
+      <div className="container-page grid gap-10 py-16 sm:grid-cols-2 sm:gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div>
           <p className="text-2xl font-extrabold tracking-tight">Shantilal Hospital</p>
           <p className="mt-1 font-serif text-xl italic text-white/60">Best Multispeciality Hospital</p>
@@ -19,15 +19,15 @@ export function SiteFooter() {
 
         <nav aria-label="Footer">
           <p className="eyebrow eyebrow-light">Explore</p>
-          <ul className="mt-4 space-y-2.5 text-sm">
+          <ul className="mt-4 space-y-1 text-sm">
             <li>
-              <Link href="/" className="text-white/80 hover:text-white">
+              <Link href="/" className="inline-block py-1 text-white/80 hover:text-white pointer-coarse:py-2.5">
                 Home
               </Link>
             </li>
             {navLinks.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="text-white/80 hover:text-white">
+                <Link href={l.href} className="inline-block py-1 text-white/80 hover:text-white pointer-coarse:py-2.5">
                   {l.label}
                 </Link>
               </li>
@@ -37,18 +37,18 @@ export function SiteFooter() {
 
         <nav aria-label="Departments">
           <p className="eyebrow eyebrow-light">Top departments</p>
-          <ul className="mt-4 space-y-2.5 text-sm">
+          <ul className="mt-4 space-y-1 text-sm">
             {pages
               .filter((p) => p.featured)
               .map((p) => (
                 <li key={p.slug}>
-                  <Link href={`/departments/${p.slug}`} className="text-white/80 hover:text-white">
+                  <Link href={`/departments/${p.slug}`} className="inline-block py-1 text-white/80 hover:text-white pointer-coarse:py-2.5">
                     {p.label}
                   </Link>
                 </li>
               ))}
             <li>
-              <Link href="/departments" className="font-semibold text-gold-soft hover:underline">
+              <Link href="/departments" className="inline-block py-1 font-semibold text-gold-soft hover:underline pointer-coarse:py-2.5">
                 All 21 departments →
               </Link>
             </li>

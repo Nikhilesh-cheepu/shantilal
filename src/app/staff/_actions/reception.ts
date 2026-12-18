@@ -1,0 +1,100 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { db } from "@/lib/db";
+import { nextToken, nextUhid } from "@/lib/staff/ids";
+import { requireStaff } from "@/lib/staff/session";
+import { todayIST } from "@/lib/staff/time";
+
+export type CheckInState = { error?: string };
+
+const newPatient = z.object({
+  name: z.string().trim().min(2, "Enter the patient's name").max(80),
+  age: z.coerce.number().int().min(0).max(120).optional(),
+  sex: z.enum(["MALE", "FEMALE", "OTHER"], { message: "Choose sex" }),
+  phone: z
+    .string()
+    .transform((v) => v.replace(/\D/g, "").slice(-10))
+    .refine((v) => /^[6-9]\d{9}$/.test(v), "Enter a 10-digit mobile number"),
+  language: z.enum(["TE", "HI", "EN"]).default("TE"),
+  doctorId: z.string().min(1, "Choose a doctor"),
+});
+
+async function createVisit(
+  patientId: string,
+  doctorId: string,
+  staffId: string,
+) {
+  const day = todayIST();
+  return db.$transaction(async (tx) => {
+    const token = await nextToken(tx, day);
+    return tx.visit.create({
+      data: { day, token, patientId, doctorId, checkedInById: staffId },
+    });
+  });
+}
+
+export async function registerAndCheckIn(
+  _prev: CheckInState,
+  form: FormData,
+): Promise<CheckInState> {
+  const staff = await requireStaff(["RECEPTION"]);
+  const parsed = newPatient.safeParse({
+    name: form.get("name"),
+    age: form.get("age") || undefined,
+    sex: form.get("sex") ?? undefined,
+    phone: form.get("phone"),
+    language: form.get("language") || undefined,
+    doctorId: form.get("doctorId"),
+  });
+  if (!parsed.success)
+    return {
+      error: parsed.error.issues[0]?.message ?? "Please check the form.",
+    };
+
+  const { doctorId, ...p } = parsed.data;
+  const day = todayIST();
+  const visit = await db.$transaction(async (tx) => {
+    const uhid = await nextUhid(tx);
+    const patient = await tx.patient.create({ data: { ...p, uhid } });
+    const token = await nextToken(tx, day);
+    return tx.visit.create({
+      data: {
+        day,
+        token,
+        patientId: patient.id,
+        doctorId,
+        checkedInById: staff.id,
+      },
+    });
+  });
+  redirect(`/staff/print/slip/${visit.id}`);
+}
+
+export async function checkInExisting(form: FormData) {
+  const staff = await requireStaff(["RECEPTION"]);
+  const patientId = String(form.get("patientId") ?? "");
+  const doctorId = String(form.get("doctorId") ?? "");
+  if (!patientId || !doctorId) return;
+
+  const existing = await db.visit.findFirst({
+    where: {
+      patientId,
+      day: todayIST(),
+      status: { in: ["WAITING", "IN_CONSULT"] },
+    },
+  });
+  const visit = existing ?? (await createVisit(patientId, doctorId, staff.id));
+  redirect(`/staff/print/slip/${visit.id}`);
+}
+
+export async function cancelVisit(form: FormData) {
+  await requireStaff(["RECEPTION"]);
+  const id = String(form.get("visitId") ?? "");
+  await db.visit.updateMany({
+    where: { id, status: "WAITING" },
+    data: { status: "CANCELLED" },
+  });
+  redirect("/staff/reception");
+}

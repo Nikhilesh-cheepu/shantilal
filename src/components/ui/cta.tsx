@@ -57,7 +57,7 @@ export function PhoneText({ placement, className }: { placement: string; classNa
     <a
       href={`tel:${site.phone.tel}`}
       onClick={() => trackConversion("call", { placement, page_path: window.location.pathname })}
-      className={className}
+      className={cn("inline-flex items-center pointer-coarse:min-h-11", className)}
     >
       {site.phone.display}
     </a>

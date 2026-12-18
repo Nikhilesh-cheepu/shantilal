@@ -80,22 +80,22 @@ export default async function HomePage() {
   return (
     <>
       {/* HERO */}
-      <section className="relative overflow-hidden pt-28 sm:pt-36">
+      <section className="relative overflow-hidden pt-28 sm:pt-36 lg:pt-[clamp(6.5rem,16svh,9rem)] short:pt-24">
         <div className="pointer-events-none absolute -right-40 -top-40 size-[640px] rounded-full bg-trust/10 blur-3xl" />
-        <div className="container-page relative grid items-center gap-12 pb-12 lg:grid-cols-[1.15fr_0.85fr] lg:pb-20">
+        <div className="container-page relative grid items-center gap-12 pb-12 lg:grid-cols-[1.15fr_0.85fr] lg:pb-20 short:grid-cols-[1.5fr_1fr] short:gap-8 short:pb-10">
           <div>
             <p data-hero className="eyebrow inline-flex items-center gap-2">
               <span className="size-2 rounded-full bg-emerald-soft" />
               Bagh Amberpet · Hyderabad · Open 24 hours
             </p>
-            <h1 data-hero className="display mt-5 text-[2.6rem] sm:text-6xl lg:text-7xl">
+            <h1 data-hero className="display mt-5 text-[2.6rem] sm:text-6xl lg:text-[clamp(3rem,8.5svh,4.5rem)]">
               24/7 Multispeciality Care in Bagh Amberpet — Caring for Your Family, <em>Like Our Own.</em>
             </h1>
-            <p data-hero className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
+            <p data-hero className="mt-6 max-w-xl text-lg leading-relaxed text-muted short:mt-3 short:text-base">
               Emergency, ICU, operation theatre, diagnostics and 21 specialist departments on Shivam Road — with honest
               advice and no unnecessary tests.
             </p>
-            <div data-hero className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div data-hero className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap short:mt-5">
               <CtaLink kind="call" placement="hero" />
               <CtaLink kind="whatsapp" placement="hero" />
               <Link href="/contact#book" className="btn btn-ghost">
@@ -104,7 +104,7 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div data-hero className="relative mx-auto w-full max-w-md lg:max-w-none">
+          <div data-hero className="relative mx-auto w-full max-w-md lg:max-w-[min(100%,62svh)] short:max-w-[16rem]">
             <div className="relative aspect-square overflow-hidden rounded-[2.5rem] border border-line bg-white shadow-[0_40px_80px_-40px_rgba(10,13,20,0.35)]">
               <Image
                 src="/images/hospital-3d.png"

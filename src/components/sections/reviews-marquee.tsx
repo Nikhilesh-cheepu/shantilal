@@ -30,7 +30,7 @@ export function ReviewsMarquee({ reviews, dark = true }: { reviews: Review[]; da
             aria-selected={filter === f}
             onClick={() => setFilter(f)}
             className={cn(
-              "rounded-full border px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest transition",
+              "inline-flex items-center rounded-full border px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest transition pointer-coarse:min-h-11",
               dark
                 ? filter === f
                   ? "border-white bg-white text-obsidian"

@@ -16,7 +16,7 @@ export function PageHero({
   className?: string;
 }) {
   return (
-    <section className={cn("relative overflow-hidden pt-32 pb-16 sm:pt-40 sm:pb-24", dark ? "bg-obsidian text-white" : "bg-alabaster", className)}>
+    <section className={cn("relative overflow-hidden pt-32 pb-16 sm:pt-40 sm:pb-24 short:pt-24 short:pb-10", dark ? "bg-obsidian text-white" : "bg-alabaster", className)}>
       <div className="container-page">
         <p data-hero className={cn("eyebrow", dark && "eyebrow-light")}>
           {eyebrow}
@@ -37,11 +37,11 @@ export function PageHero({
 export function Breadcrumbs({ items }: { items: { name: string; href?: string }[] }) {
   return (
     <nav aria-label="Breadcrumb" className="mb-6 font-mono text-xs text-muted">
-      <ol className="flex flex-wrap items-center gap-2">
+      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 pointer-coarse:-my-3">
         {items.map((item, i) => (
           <li key={item.name} className="flex items-center gap-2">
             {item.href ? (
-              <Link href={item.href} className="hover:text-ink">
+              <Link href={item.href} className="inline-flex items-center hover:text-ink pointer-coarse:-mx-2 pointer-coarse:min-h-11 pointer-coarse:px-2">
                 {item.name}
               </Link>
             ) : (

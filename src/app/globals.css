@@ -30,6 +30,9 @@
   --color-trust-deep: var(--blue-deep);
   --color-emerald: var(--emerald);
   --color-emerald-soft: var(--emerald-soft);
+  /* Department colour for the staff app; set per screen via --dept on the shell. */
+  --color-dept: var(--dept, var(--obsidian));
+  --color-dept-deep: var(--dept-deep, var(--obsidian));
 
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
@@ -52,6 +55,59 @@
 html {
   scroll-behavior: auto;
   background: var(--alabaster);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  /* Keeps focused fields and anchor targets clear of the sticky header and bottom bars. */
+  scroll-padding-top: 5rem;
+  scroll-padding-bottom: 7rem;
+}
+
+@layer base {
+  /* iPhones zoom into any field under 16px; touch screens get 16px, mouse users keep the design size. */
+  @media (pointer: coarse) {
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"]),
+    select,
+    textarea {
+      font-size: max(16px, 1em);
+    }
+  }
+  button, [role="button"], label:has(> input[type="file"]) { touch-action: manipulation; }
+}
+
+/* Horizontal padding that also clears the notch / rounded corners in landscape (needs viewport-fit=cover). */
+@utility px-safe {
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+}
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+@utility pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* Bottom bars step aside while the on-screen keyboard is up (a text field is focused on a touch screen). */
+.hide-while-typing { transition: transform 200ms ease; }
+@media (pointer: coarse) {
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="submit"], [type="button"]), textarea):focus)
+    .hide-while-typing {
+    transform: translateY(110%);
+    pointer-events: none;
+  }
+}
+
+/* Phones turned sideways and other very short windows. */
+@custom-variant short (@media (max-height: 520px));
+
+/* Editorial headings are sized for tall screens; keep them to a few lines when a phone is turned sideways. */
+@media (max-height: 520px) and (orientation: landscape) {
+  h1.display { font-size: 2.25rem; }
+  h2.display { font-size: 1.875rem; }
 }
 
 html.lenis, html.lenis body { height: auto; }
@@ -82,7 +138,15 @@ html.gsap-ready [data-batch] > * {
 }
 
 @layer components {
-  .container-page { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+  .container-page {
+    @apply mx-auto w-full max-w-7xl;
+    padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
+    padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+    @media (width >= 40rem) {
+      padding-left: max(2rem, env(safe-area-inset-left, 0px));
+      padding-right: max(2rem, env(safe-area-inset-right, 0px));
+    }
+  }
 
   .eyebrow {
     @apply font-mono text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-muted;

@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 type Result = { ok: true; whatsappUrl?: string } | { ok: false; error: string };
 
 const field =
-  "w-full rounded-2xl border border-line bg-white px-4 py-3.5 text-[0.95rem] outline-none transition placeholder:text-muted/60 focus:border-trust focus:ring-4 focus:ring-trust/10";
+  "w-full rounded-2xl border border-line bg-white px-4 py-3.5 text-base outline-none pointer-fine:text-[0.95rem] transition placeholder:text-muted/60 focus:border-trust focus:ring-4 focus:ring-trust/10";
 
 export function AppointmentForm({ defaultDepartment = "general", className }: { defaultDepartment?: string; className?: string }) {
   const [result, setResult] = useState<Result | null>(null);
