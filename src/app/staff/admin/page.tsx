@@ -3,9 +3,10 @@ import { Suspense } from "react";
 import { StaffLoading, StaffShell } from "@/components/staff/shell";
 import { SubmitButton } from "@/components/staff/submit-button";
 import { db } from "@/lib/db";
+import { displayPhone } from "@/lib/staff/phone";
 import { requireStaff } from "@/lib/staff/session";
 import { todayIST } from "@/lib/staff/time";
-import { resetPin, toggleStaff } from "../_actions/admin";
+import { grantAccess, rejectAccess, resetPin, setRole, toggleStaff } from "../_actions/admin";
 import { NewStaffForm } from "./new-staff-form";
 import { PhoneForm } from "./phone-form";
 
@@ -23,9 +24,10 @@ const ROLE_LABEL = {
 async function Admin() {
   const me = await requireStaff(["ADMIN"]);
   const day = todayIST();
-  const [counts, staff, lowStock] = await Promise.all([
+  const [counts, staff, requests, lowStock] = await Promise.all([
     db.visit.groupBy({ by: ["status"], where: { day }, _count: true }),
     db.staff.findMany({ orderBy: [{ role: "asc" }, { name: "asc" }] }),
+    db.accessRequest.findMany({ orderBy: { createdAt: "asc" } }),
     db.medicine.findMany({
       where: { active: true },
       select: { stock: true, lowStock: true },
@@ -83,6 +85,64 @@ async function Admin() {
         </Link>
       </div>
 
+      {requests.length ? (
+        <section className="mb-8">
+          <h2 className="mb-2 text-sm font-bold uppercase tracking-widest text-amber-700">
+            Waiting for access · {requests.length}
+          </h2>
+          <ul className="divide-y divide-amber-200 rounded-2xl border border-amber-200 bg-amber-50">
+            {requests.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 p-3">
+                <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
+                  <p className="truncate font-semibold">{r.name}</p>
+                  <p className="text-xs text-muted">
+                    <span className="font-mono">{displayPhone(r.phone)}</span> · verified by OTP
+                  </p>
+                </div>
+                <form action={grantAccess} className="flex min-w-0 flex-1 gap-1 sm:flex-none">
+                  <input type="hidden" name="requestId" value={r.id} />
+                  <select
+                    name="access"
+                    required
+                    defaultValue=""
+                    className="min-h-10 w-full min-w-0 rounded-lg border border-line bg-white px-2 text-base pointer-coarse:min-h-11 pointer-fine:text-sm sm:w-64"
+                  >
+                    <option value="" disabled>
+                      Give access as…
+                    </option>
+                    <optgroup label="New account">
+                      {Object.entries(ROLE_LABEL).map(([role, label]) => (
+                        <option key={role} value={`new:${role}`}>
+                          {label}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Existing account (keeps history)">
+                      {staff
+                        .filter((s) => !s.phone)
+                        .map((s) => (
+                          <option key={s.id} value={`staff:${s.id}`}>
+                            {s.name} · {ROLE_LABEL[s.role]}
+                          </option>
+                        ))}
+                    </optgroup>
+                  </select>
+                  <SubmitButton className="min-h-10 shrink-0 rounded-lg bg-dept px-3 text-sm font-bold text-white pointer-coarse:min-h-11">
+                    Give access
+                  </SubmitButton>
+                </form>
+                <form action={rejectAccess}>
+                  <input type="hidden" name="requestId" value={r.id} />
+                  <SubmitButton className="min-h-10 rounded-lg border border-line bg-white px-3 text-sm font-semibold pointer-coarse:min-h-11">
+                    Refuse
+                  </SubmitButton>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <section className="min-w-0">
           <h2 className="mb-2 text-sm font-bold uppercase tracking-widest text-muted">
@@ -103,6 +163,26 @@ async function Admin() {
                   </p>
                 </div>
                 <PhoneForm staffId={s.id} phone={s.phone} />
+                {s.id !== me.id ? (
+                  <form action={setRole} className="flex gap-1">
+                    <input type="hidden" name="staffId" value={s.id} />
+                    <select
+                      name="role"
+                      defaultValue={s.role}
+                      aria-label={`Access for ${s.name}`}
+                      className="min-h-10 rounded-lg border border-line bg-white px-2 text-base pointer-coarse:min-h-11 pointer-fine:text-sm"
+                    >
+                      {Object.entries(ROLE_LABEL).map(([role, label]) => (
+                        <option key={role} value={role}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                    <SubmitButton className="min-h-10 shrink-0 rounded-lg border border-line px-3 text-sm font-semibold pointer-coarse:min-h-11">
+                      Set
+                    </SubmitButton>
+                  </form>
+                ) : null}
                 <form
                   action={resetPin}
                   className="flex min-w-0 flex-1 gap-1 sm:flex-none"

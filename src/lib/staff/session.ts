@@ -69,10 +69,11 @@ export const ROLE_HOME: Record<Role, string> = {
   NURSE: "/staff/ipd",
 };
 
-/** Redirects to the picker if signed out, or to the staff member's own screen if the role isn't allowed. Admin — and everyone in open-access testing — may open everything. */
+/** Redirects to the picker if signed out, or to the staff member's own screen if the role isn't allowed. Admin may open everything; open-access testing opens everything except admin-only screens. */
 export async function requireStaff(roles?: Role[]): Promise<SessionStaff> {
   const staff = await getStaff();
   if (!staff) redirect("/staff");
-  if (roles && !openAccess() && staff.role !== "ADMIN" && !roles.includes(staff.role)) redirect(ROLE_HOME[staff.role]);
+  const adminOnly = roles?.every((r) => r === "ADMIN");
+  if (roles && (adminOnly || !openAccess()) && staff.role !== "ADMIN" && !roles.includes(staff.role)) redirect(ROLE_HOME[staff.role]);
   return staff;
 }

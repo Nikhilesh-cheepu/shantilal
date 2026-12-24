@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { verifiedPhone } from "@/lib/staff/firebase-token";
 import { nextToken, nextUhid } from "@/lib/staff/ids";
 import { requireStaff } from "@/lib/staff/session";
 import { todayIST } from "@/lib/staff/time";
@@ -54,10 +55,19 @@ export async function registerAndCheckIn(
     };
 
   const { doctorId, ...p } = parsed.data;
+  let phoneVerifiedAt: Date | null = null;
+  const otpToken = String(form.get("otpToken") ?? "");
+  if (otpToken) {
+    if ((await verifiedPhone(otpToken)) !== `+91${p.phone}`)
+      return { error: "The OTP was for a different number. Verify again." };
+    phoneVerifiedAt = new Date();
+  } else if (process.env.NEXT_PUBLIC_FIREBASE_API_KEY && form.get("skipOtp") !== "on") {
+    return { error: "Verify the mobile number with OTP, or tick “skip OTP”." };
+  }
   const day = todayIST();
   const visit = await db.$transaction(async (tx) => {
     const uhid = await nextUhid(tx);
-    const patient = await tx.patient.create({ data: { ...p, uhid } });
+    const patient = await tx.patient.create({ data: { ...p, uhid, phoneVerifiedAt } });
     const token = await nextToken(tx, day);
     return tx.visit.create({
       data: {

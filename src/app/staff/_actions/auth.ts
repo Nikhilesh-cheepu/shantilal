@@ -24,7 +24,7 @@ export async function chooseRole(form: FormData) {
   const area = areaOf(form);
   if (!area) redirect("/staff");
   const role = DEPT[area].role;
-  if (openAccess()) {
+  if (openAccess() && role !== "ADMIN") {
     const people = await db.staff.findMany({ where: { role, active: true }, select: { id: true }, take: 2 });
     if (people.length === 1) {
       await createSession(people[0]!.id);
@@ -34,11 +34,11 @@ export async function chooseRole(form: FormData) {
   redirect(`/staff/enter/${area.toLowerCase()}`);
 }
 
-/** Open access only: enter as the chosen person without a PIN. */
+/** Open access only: enter as the chosen person without a PIN. Admin always needs the PIN. */
 export async function enterAs(form: FormData) {
   if (!openAccess()) redirect("/staff");
   const staff = await db.staff.findFirst({ where: { id: String(form.get("staffId")), active: true } });
-  if (!staff) redirect("/staff");
+  if (!staff || staff.role === "ADMIN") redirect("/staff");
   await createSession(staff.id);
   redirect(home(areaOf(form), staff.role));
 }
@@ -52,25 +52,38 @@ export async function enterWithPin(_prev: PinState, form: FormData): Promise<Pin
   redirect(home(areaOf(form), staff.role));
 }
 
-export type PhoneCheck = { phone?: string; error?: string };
+export type PhoneCheck = { phone?: string; known?: boolean; error?: string };
 
-/** Step 1: only send an OTP to numbers that belong to an active staff member. */
+/** Step 1: normalise the number and say whether it already has access, so new people can be asked their name. */
 export async function checkStaffPhone(raw: string): Promise<PhoneCheck> {
   const phone = toE164(raw);
   if (!phone) return { error: "Enter a 10-digit mobile number." };
-  const staff = await db.staff.findFirst({ where: { phone, active: true }, select: { id: true } });
-  if (!staff) return { error: "This number isn't registered. Ask the admin to add it." };
-  return { phone };
+  const staff = await db.staff.findUnique({ where: { phone }, select: { active: true } });
+  if (staff && !staff.active) return { error: "This account is disabled. Ask the admin." };
+  return { phone, known: Boolean(staff) };
 }
 
-/** Step 2: Firebase has confirmed the OTP; sign in whoever owns that number. */
-export async function enterWithPhone(idToken: string): Promise<{ error: string }> {
+export type PhoneLoginResult = { error?: string; pending?: string };
+
+/** Step 2: Firebase has confirmed the OTP. Staff go to their screen; new numbers wait for the admin to grant access. */
+export async function enterWithPhone(idToken: string, rawName?: string): Promise<PhoneLoginResult> {
   const phone = await verifiedPhone(idToken);
   if (!phone) return { error: "Couldn't verify the code. Try again." };
-  const staff = await db.staff.findFirst({ where: { phone, active: true } });
-  if (!staff) return { error: "This number isn't registered. Ask the admin to add it." };
-  await createSession(staff.id);
-  redirect(ROLE_HOME[staff.role]);
+  const staff = await db.staff.findUnique({ where: { phone } });
+  if (staff?.active) {
+    await createSession(staff.id);
+    redirect(ROLE_HOME[staff.role]);
+  }
+  if (staff) return { error: "This account is disabled. Ask the admin." };
+  const name = (rawName ?? "").trim().slice(0, 80);
+  const request = await db.accessRequest.findUnique({ where: { phone } });
+  if (!request && name.length < 2) return { error: "Enter your name." };
+  await db.accessRequest.upsert({
+    where: { phone },
+    create: { phone, name },
+    update: name.length >= 2 ? { name } : {},
+  });
+  return { pending: name.length >= 2 ? name : request!.name };
 }
 
 export async function logout() {

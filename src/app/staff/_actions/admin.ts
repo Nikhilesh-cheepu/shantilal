@@ -1,5 +1,6 @@
 "use server";
 
+import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -81,6 +82,62 @@ export async function setPhone(_prev: AdminState, form: FormData): Promise<Admin
   await db.staff.update({ where: { id }, data: { phone } });
   revalidatePath("/staff/admin");
   return { ok: phone ? "Saved" : "Removed" };
+}
+
+const ROLES = ["ADMIN", "RECEPTION", "DOCTOR", "PHARMACY", "LAB", "NURSE"] as const;
+
+async function freeUsername(name: string, phone: string) {
+  const base = `${name.toLowerCase().replace(/^dr\.?\s+/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30) || "staff"}-${phone.slice(-4)}`;
+  for (let n = 0; ; n++) {
+    const username = n ? `${base}-${n}` : base;
+    if (!(await db.staff.findUnique({ where: { username } }))) return username;
+  }
+}
+
+/** Approve a verified number: either link it to an existing account (keeps a doctor's history) or create a new one with the chosen role. */
+export async function grantAccess(form: FormData) {
+  await requireStaff(["ADMIN"]);
+  const request = await db.accessRequest.findUnique({ where: { id: String(form.get("requestId")) } });
+  if (!request) return;
+  const [kind, value] = String(form.get("access") ?? "").split(":");
+  if (await db.staff.findUnique({ where: { phone: request.phone } })) {
+    await db.accessRequest.delete({ where: { id: request.id } });
+  } else if (kind === "staff" && value) {
+    await db.$transaction([
+      db.staff.update({ where: { id: value }, data: { phone: request.phone, active: true } }),
+      db.accessRequest.delete({ where: { id: request.id } }),
+    ]);
+  } else if (kind === "new" && (ROLES as readonly string[]).includes(value ?? "")) {
+    const username = await freeUsername(request.name, request.phone);
+    await db.$transaction([
+      db.staff.create({
+        data: {
+          name: request.name,
+          username,
+          phone: request.phone,
+          role: value as (typeof ROLES)[number],
+          pinHash: hashPin(randomInt(100000, 1000000).toString()),
+        },
+      }),
+      db.accessRequest.delete({ where: { id: request.id } }),
+    ]);
+  }
+  revalidatePath("/staff/admin");
+}
+
+export async function rejectAccess(form: FormData) {
+  await requireStaff(["ADMIN"]);
+  await db.accessRequest.deleteMany({ where: { id: String(form.get("requestId")) } });
+  revalidatePath("/staff/admin");
+}
+
+export async function setRole(form: FormData) {
+  const me = await requireStaff(["ADMIN"]);
+  const id = String(form.get("staffId"));
+  const role = String(form.get("role"));
+  if (id === me.id || !(ROLES as readonly string[]).includes(role)) return;
+  await db.staff.update({ where: { id }, data: { role: role as (typeof ROLES)[number] } });
+  revalidatePath("/staff/admin");
 }
 
 export async function toggleStaff(form: FormData) {

@@ -1,64 +1,38 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { Loader2, Smartphone } from "lucide-react";
-import type { ConfirmationResult, RecaptchaVerifier } from "firebase/auth";
+import { CheckCircle2, Loader2, Smartphone } from "lucide-react";
+import { createOtp, otpEnabled, otpError } from "@/lib/staff/firebase-client";
 import { checkStaffPhone, enterWithPhone } from "./_actions/auth";
 
-const FIREBASE_ERRORS: Record<string, string> = {
-  "auth/invalid-verification-code": "That code is wrong. Check the SMS and try again.",
-  "auth/code-expired": "That code has expired. Send a new one.",
-  "auth/too-many-requests": "Too many tries. Wait a few minutes and try again.",
-  "auth/quota-exceeded": "SMS limit reached for today. Use your PIN for now.",
-  "auth/billing-not-enabled": "SMS login isn't switched on yet. Use your PIN for now.",
-};
-
-function message(e: unknown) {
-  const code = (e as { code?: string })?.code ?? "";
-  return FIREBASE_ERRORS[code] ?? "Couldn't send the code. Try again.";
-}
-
-async function firebaseAuth() {
-  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID!;
-  const [{ getApps, initializeApp }, authMod] = await Promise.all([import("firebase/app"), import("firebase/auth")]);
-  const app =
-    getApps()[0] ??
-    initializeApp({
-      apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-      authDomain: `${projectId}.firebaseapp.com`,
-      projectId,
-    });
-  const auth = authMod.getAuth(app);
-  auth.languageCode = "en";
-  return { auth, ...authMod };
-}
-
 export function PhoneLogin() {
-  const [step, setStep] = useState<"phone" | "code">("phone");
+  const [step, setStep] = useState<"phone" | "code" | "pending">("phone");
   const [phone, setPhone] = useState("");
+  const [known, setKnown] = useState(true);
+  const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const confirmation = useRef<ConfirmationResult | null>(null);
-  const verifier = useRef<RecaptchaVerifier | null>(null);
   const captchaBox = useRef<HTMLDivElement>(null);
+  const otp = useRef<ReturnType<typeof createOtp> | null>(null);
 
-  if (!process.env.NEXT_PUBLIC_FIREBASE_API_KEY) return null;
+  if (!otpEnabled()) return null;
 
   const sendCode = () =>
     start(async () => {
       setError(null);
       const check = await checkStaffPhone(phone);
       if (!check.phone) return setError(check.error ?? "Try again.");
+      if (!check.known && name.trim().length < 2) {
+        setKnown(false);
+        return setError(known ? null : "Enter your name.");
+      }
       try {
-        const { auth, RecaptchaVerifier, signInWithPhoneNumber } = await firebaseAuth();
-        verifier.current ??= new RecaptchaVerifier(auth, captchaBox.current!, { size: "invisible" });
-        confirmation.current = await signInWithPhoneNumber(auth, check.phone, verifier.current);
+        otp.current ??= createOtp(() => captchaBox.current!);
+        await otp.current.send(check.phone);
         setStep("code");
       } catch (e) {
-        verifier.current?.clear();
-        verifier.current = null;
-        setError(message(e));
+        setError(otpError(e));
       }
     });
 
@@ -66,19 +40,32 @@ export function PhoneLogin() {
     start(async () => {
       setError(null);
       try {
-        const cred = await confirmation.current!.confirm(code.trim());
-        const token = await cred.user.getIdToken();
-        const { auth, signOut } = await firebaseAuth();
-        await signOut(auth);
-        const res = await enterWithPhone(token);
-        if (res?.error) setError(res.error);
+        const token = await otp.current!.confirm(code);
+        const res = await enterWithPhone(token, known ? undefined : name);
+        if (res?.pending) {
+          setName(res.pending);
+          setStep("pending");
+        } else if (res?.error) setError(res.error);
       } catch (e) {
-        setError(message(e));
+        setError(otpError(e));
       }
     });
 
   const input =
     "w-full rounded-2xl border border-line bg-white px-4 py-3.5 text-lg outline-none focus:border-trust focus:ring-4 focus:ring-trust/15";
+
+  if (step === "pending") {
+    return (
+      <section className="mt-5 w-full max-w-md rounded-3xl bg-white/85 p-5 shadow-sm ring-1 ring-line backdrop-blur short:mt-3 short:p-4">
+        <p className="flex items-center gap-2 font-bold text-emerald-700">
+          <CheckCircle2 className="size-5" /> Number verified
+        </p>
+        <p className="mt-2 text-sm text-muted">
+          Thanks, {name}. The admin will give you access. Once they do, log in again with this number.
+        </p>
+      </section>
+    );
+  }
 
   return (
     <section className="mt-5 w-full max-w-md rounded-3xl bg-white/85 p-5 shadow-sm ring-1 ring-line backdrop-blur short:mt-3 short:p-4">
@@ -94,20 +81,39 @@ export function PhoneLogin() {
         }}
       >
         {step === "phone" ? (
-          <div className="flex items-center gap-2">
-            <span className="rounded-2xl border border-line bg-alabaster px-3 py-3.5 text-lg font-semibold text-muted">+91</span>
-            <input
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              type="tel"
-              inputMode="numeric"
-              autoComplete="tel-national"
-              placeholder="98765 43210"
-              aria-label="Mobile number"
-              required
-              className={input}
-            />
-          </div>
+          <>
+            <div className="flex items-center gap-2">
+              <span className="rounded-2xl border border-line bg-alabaster px-3 py-3.5 text-lg font-semibold text-muted">+91</span>
+              <input
+                value={phone}
+                onChange={(e) => {
+                  setPhone(e.target.value);
+                  setKnown(true);
+                }}
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel-national"
+                placeholder="98765 43210"
+                aria-label="Mobile number"
+                required
+                className={input}
+              />
+            </div>
+            {!known ? (
+              <label className="block">
+                <span className="mb-1 block text-sm text-muted">New here? Enter your name and the admin will give you access.</span>
+                <input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  autoComplete="name"
+                  placeholder="Your full name"
+                  autoFocus
+                  required
+                  className={input}
+                />
+              </label>
+            ) : null}
+          </>
         ) : (
           <>
             <p className="text-sm text-muted">

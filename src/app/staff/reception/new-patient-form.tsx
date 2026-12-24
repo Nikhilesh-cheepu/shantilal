@@ -5,6 +5,7 @@ import { DoctorSelect } from "@/components/staff/doctor-select";
 import { SubmitButton } from "@/components/staff/submit-button";
 import { cn } from "@/lib/utils";
 import { registerAndCheckIn, type CheckInState } from "../_actions/reception";
+import { PhoneOtp } from "./phone-otp";
 
 const field =
   "w-full rounded-xl border border-line bg-white px-4 py-3 outline-none focus:border-trust focus:ring-4 focus:ring-trust/10";
@@ -89,18 +90,7 @@ export function NewPatientForm({
           />
         </label>
       </div>
-      <label className="block">
-        <span className="mb-1 block text-sm font-semibold">Mobile number</span>
-        <input
-          name="phone"
-          defaultValue={defaultPhone}
-          required
-          type="tel"
-          inputMode="tel"
-          className={field}
-          placeholder="10-digit mobile"
-        />
-      </label>
+      <PhoneOtp defaultPhone={defaultPhone} className={field} />
       <div>
         <span className="mb-1 block text-sm font-semibold">Sex</span>
         <Choice

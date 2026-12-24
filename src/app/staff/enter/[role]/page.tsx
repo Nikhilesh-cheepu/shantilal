@@ -17,7 +17,7 @@ async function Enter({ params }: Props) {
   if (!(area in DEPT)) notFound();
   const d = DEPT[area];
   const role = d.role;
-  const open = openAccess();
+  const open = openAccess() && role !== "ADMIN";
   const people = await db.staff.findMany({
     where: { role, active: true },
     orderBy: { name: "asc" },

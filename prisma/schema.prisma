@@ -116,16 +116,18 @@ model Staff {
 }
 
 model Patient {
-  id        String        @id @default(cuid())
+  id              String        @id @default(cuid())
   /// Hospital ID printed on the slip and encoded in the QR, e.g. SH-000123.
-  uhid      String        @unique
-  name      String
-  age       Int?
-  sex       Sex
-  phone     String
-  language  PrintLanguage @default(TE)
-  address   String?
-  createdAt DateTime      @default(now())
+  uhid            String        @unique
+  name            String
+  age             Int?
+  sex             Sex
+  phone           String
+  /// Set when reception confirmed the number with an SMS OTP.
+  phoneVerifiedAt DateTime?
+  language        PrintLanguage @default(TE)
+  address         String?
+  createdAt       DateTime      @default(now())
 
   visits     Visit[]
   documents  Document[]
@@ -167,7 +169,6 @@ model Visit {
   dispensedAt   DateTime?
   dispensedById String?
   dispensedBy   Staff?    @relation("DispensedBy", fields: [dispensedById], references: [id])
-
 
   items     RxItem[]
   documents Document[]
@@ -456,6 +457,14 @@ enum SiteAction {
 }
 
 /// Appointment / callback request from the public website.
+/// Someone verified their mobile by OTP but has no staff account yet; admin grants access.
+model AccessRequest {
+  id        String   @id @default(cuid())
+  phone     String   @unique
+  name      String
+  createdAt DateTime @default(now())
+}
+
 model Lead {
   id            String     @id @default(cuid())
   name          String
