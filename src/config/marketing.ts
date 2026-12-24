@@ -73,6 +73,29 @@ export const ADS_SNAPSHOT = {
     "Ad strength: Poor",
     "Location: 12 km around the hospital · Language: English only · All day, all devices",
   ],
+  optimizationScore: "92.3%",
+  diagnostics: [
+    {
+      level: "fix",
+      title: "Ad strength is poor",
+      detail: "Asset Group 1 needs more images (square, landscape, portrait), the logo and a short video.",
+    },
+    {
+      level: "fix",
+      title: "Policy: Capitalization",
+      detail: "One headline or description is in ALL CAPS (likely “SHANTILAL HOSPITAL”). Rewrite as “Shantilal Hospital”.",
+    },
+    {
+      level: "info",
+      title: "Policy: Health in personalized advertising",
+      detail: "Normal for every hospital: Google can't target people by health interests. Nothing to fix.",
+    },
+    {
+      level: "optional",
+      title: "Limited by budget",
+      detail: "Google suggests ₹220/day instead of ₹200: about +10 results a week for about +₹80 a week.",
+    },
+  ],
   searchSpend: [
     { label: "Unrelated searches (coffee shops, restaurants)", value: "≈ ₹80" },
     { label: "Other hospitals' and clinics' names", value: "≈ ₹134" },

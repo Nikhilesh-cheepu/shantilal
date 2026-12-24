@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LayoutGrid, LogOut, Sparkles } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { logout } from "@/app/staff/_actions/auth";
+import { StaffHintCookie } from "@/components/staff/staff-hint";
 import { DEPT, avatarGradient, deptForPath, initials, openAccess } from "@/lib/staff/departments";
 import type { SessionStaff } from "@/lib/staff/session";
 import { cn } from "@/lib/utils";
@@ -41,6 +42,7 @@ export function StaffShell({
   const theme = { "--dept": dept.color, "--dept-deep": dept.deep } as CSSProperties;
   return (
     <div className="min-h-dvh bg-[#F6F5F1] text-ink" style={theme}>
+      <StaffHintCookie role={staff.role} />
       <header className="pt-safe sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur short:static">
         <div className={cn("h-1 bg-gradient-to-r", dept.gradient)} />
         <div className="px-safe mx-auto flex h-14 max-w-6xl items-center gap-2 sm:gap-3 2xl:max-w-7xl short:h-12">

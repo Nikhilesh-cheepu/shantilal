@@ -16,7 +16,6 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
  * Pages stay Server Components and opt in with data attributes:
  *   data-reveal          fade/slide up on scroll
  *   data-batch           children animate in batches (cards grids)
- *   data-counter         animated number (data-to, data-decimals, data-suffix)
  *   data-ecg             SVG path drawn like an ECG trace
  *   data-parallax        subtle vertical parallax (value = distance in px)
  */
@@ -82,27 +81,6 @@ export function Motion() {
           once: true,
           onEnter: (batch) =>
             gsap.to(batch, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out", stagger: 0.09, overwrite: true }),
-        });
-      });
-
-      // 5. Animated counters
-      gsap.utils.toArray<HTMLElement>("[data-counter]").forEach((el) => {
-        const to = Number(el.dataset.to ?? "0");
-        const decimals = Number(el.dataset.decimals ?? "0");
-        const suffix = el.dataset.suffix ?? "";
-        const state = { v: 0 };
-        el.textContent = `${(0).toFixed(decimals)}${suffix}`;
-        gsap.to(state, {
-          v: to,
-          duration: 1.8,
-          ease: "power2.out",
-          scrollTrigger: { trigger: el, start: "top 90%", once: true },
-          onUpdate: () => {
-            el.textContent = `${state.v.toFixed(decimals)}${suffix}`;
-          },
-          onComplete: () => {
-            el.textContent = `${to.toFixed(decimals)}${suffix}`;
-          },
         });
       });
 

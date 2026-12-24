@@ -7,6 +7,8 @@ import type { Role } from "@/generated/prisma/enums";
 import { openAccess } from "./departments";
 
 const COOKIE = "sh_staff";
+/** Same name as STAFF_HINT_COOKIE in components/staff/staff-hint (a client module). */
+const STAFF_HINT_COOKIE = "sh_staff_hint";
 /** Long session so doctors aren't asked for their PIN all day. */
 const MAX_AGE = 60 * 60 * 14;
 
@@ -33,7 +35,9 @@ export async function createSession(staffId: string) {
 }
 
 export async function destroySession() {
-  (await cookies()).delete({ name: COOKIE, path: "/staff" });
+  const jar = await cookies();
+  jar.delete({ name: COOKIE, path: "/staff" });
+  jar.delete({ name: STAFF_HINT_COOKIE, path: "/" });
 }
 
 async function readSession() {

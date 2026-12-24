@@ -1,3 +1,4 @@
+import { CountUp } from "@/components/ui/count-up";
 import { cn } from "@/lib/utils";
 
 type Props = { rating: number; dark?: boolean; className?: string };
@@ -16,14 +17,9 @@ export function TrustCounters({ rating, dark, className }: Props) {
             {s.label}
           </dt>
           <dd
-            data-counter
-            data-to={s.to}
-            data-decimals={s.decimals}
-            data-suffix={s.suffix}
             className={cn("font-mono text-3xl font-bold tracking-tight sm:text-5xl", s.suffix === "★" ? "text-gold" : dark ? "text-white" : "text-ink")}
           >
-            {s.to.toFixed(s.decimals)}
-            {s.suffix}
+            <CountUp to={s.to} decimals={s.decimals} suffix={s.suffix} />
           </dd>
         </div>
       ))}

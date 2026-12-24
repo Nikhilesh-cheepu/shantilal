@@ -2,8 +2,9 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { href: "/staff/website", label: "Leads & taps" },
-  { href: "/staff/website/growth", label: "Google & growth" },
+  { href: "/staff/website", label: "Website" },
+  { href: "/staff/website/ads", label: "Google Ads report" },
+  { href: "/staff/website/growth", label: "Growth plan" },
 ];
 
 export function WebsiteTabs({ active }: { active: string }) {

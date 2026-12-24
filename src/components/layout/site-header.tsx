@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Phone, UserRound, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { StaffSwitch } from "@/components/staff/staff-hint";
 import { SocialLinks } from "@/components/ui/social-links";
 import { navLinks, site } from "@/config/site";
 import { trackConversion } from "@/lib/analytics";
@@ -41,7 +42,7 @@ export function SiteHeader() {
           <span className="relative size-10 overflow-hidden rounded-full border border-line bg-white sm:size-11">
             <Image src="/images/hospital-3d.png" alt="" fill sizes="44px" className="object-cover" loading="eager" />
           </span>
-          <span className="leading-tight">
+          <span className="whitespace-nowrap leading-tight">
             <span className="block text-[1.05rem] font-extrabold tracking-tight">Shantilal Hospital</span>
             <span className="eyebrow block !text-[0.6rem]">Bagh Amberpet · 24/7</span>
           </span>
@@ -68,20 +69,23 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <StaffSwitch />
           <Link
             href="/my"
-            className="hidden min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold hover:border-ink/20 md:inline-flex"
+            aria-label="My records"
+            className="hidden min-h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-line bg-white px-3 xl:px-4 text-sm font-semibold hover:border-ink/20 md:inline-flex"
           >
             <UserRound className="size-4" aria-hidden />
-            My records
+            <span className="lg:hidden xl:inline">My records</span>
           </Link>
           <a
             href={`tel:${site.phone.tel}`}
             onClick={() => trackConversion("call", { placement: "header" })}
-            className="btn btn-dark hidden !px-5 !py-2.5 sm:inline-flex pointer-coarse:min-h-11"
+            aria-label={`Call ${site.phone.display}`}
+            className="btn btn-dark hidden whitespace-nowrap !px-5 !py-2.5 sm:inline-flex lg:!px-3.5 xl:!px-5 pointer-coarse:min-h-11"
           >
             <Phone className="size-4" aria-hidden />
-            {site.phone.display}
+            <span className="lg:hidden xl:inline">{site.phone.display}</span>
           </a>
           <button
             type="button"
@@ -119,6 +123,7 @@ export function SiteHeader() {
           >
             <UserRound className="size-7 short:size-5" aria-hidden /> My records
           </Link>
+          <StaffSwitch big onClick={() => setOpen(false)} />
         </nav>
         <SocialLinks className="mt-6 short:mt-3" itemClassName="border border-line bg-white text-ink" />
         <p className="eyebrow mt-8 short:mt-4">Open 24 hours</p>
