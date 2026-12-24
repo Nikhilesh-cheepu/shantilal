@@ -97,14 +97,14 @@ export type Priority = "Do now" | "This week" | "This month";
 export const ACTIONS: { priority: Priority; title: string; why: string; steps: string[]; href?: string }[] = [
   {
     priority: "Do now",
-    title: "Make Google optimise for real patients, not map taps",
-    why: "All 166 results are Google Maps taps (159 directions, 7 calls). 1,353 \"other engagements\" and 50 menu views are also marked Primary. The campaign is learning to win cheap taps, not booked visits.",
+    title: "Count website bookings as a result",
+    why: "All 166 results are Google Maps taps (159 directions, 7 calls). The \"Book appointments\" goal — patients who fill the website form — is used by 0 of 1 campaigns, so Google never learns who actually books.",
     steps: [
-      "Goals → Conversions: set \"Local actions – Other engagements\" and \"Local actions – Menu views\" to Secondary.",
-      "Keep Primary: Website – Call click, WhatsApp click, Appointment booked, Clicks to call, and Local actions – Directions.",
-      "Campaign #1 → Settings → Goals: add the \"Book appointments\" goal (it is used by 0 of 1 campaigns today).",
+      "Campaign #1 → Settings → Goals: add \"Book appointments\" (Website – Appointment booked).",
+      "Keep Phone call leads, Contacts (website call and WhatsApp taps) and Get directions.",
+      "Leave Engagements, Page views and Begin checkout off the campaign — they are not patients.",
     ],
-    href: `${ADS}/conversions?${ADS_ACCOUNT}`,
+    href: `${ADS}/campaigns?${ADS_ACCOUNT}`,
   },
   {
     priority: "Do now",
