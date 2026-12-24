@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { StaffLoading, StaffShell } from "@/components/staff/shell";
+import { LiveSearchInput } from "@/components/staff/live-search";
 import { SubmitButton } from "@/components/staff/submit-button";
 import { db } from "@/lib/db";
 import { requireStaff } from "@/lib/staff/session";
@@ -32,12 +33,14 @@ async function Stock({ searchParams }: Props) {
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <section className="min-w-0">
           <form className="mb-3 flex gap-2">
-            <input
-              name="q"
-              defaultValue={q}
-              placeholder="Search medicine"
-              className="min-w-0 flex-1 rounded-xl border border-line bg-white px-4 py-2.5 text-base outline-none focus:border-trust"
-            />
+            <label className="relative min-w-0 flex-1">
+              <LiveSearchInput
+                defaultValue={q}
+                placeholder="Search medicine"
+                aria-label="Search medicine"
+                className="w-full rounded-xl border border-line bg-white py-2.5 pl-4 pr-10 text-base outline-none focus:border-trust"
+              />
+            </label>
             {low ? <input type="hidden" name="low" value="1" /> : null}
             <button className="shrink-0 rounded-xl bg-dept px-4 font-bold text-white">
               Search

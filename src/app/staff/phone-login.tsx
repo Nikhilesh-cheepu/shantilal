@@ -2,7 +2,8 @@
 
 import { useRef, useState, useTransition } from "react";
 import { CheckCircle2, ClipboardList, FlaskConical, HeartPulse, Loader2, Pill, Smartphone, Stethoscope } from "lucide-react";
-import { createOtp, otpEnabled, otpError } from "@/lib/staff/firebase-client";
+import { ResendCode } from "@/components/staff/resend-code";
+import { createOtp, needsResend, otpEnabled, otpError } from "@/lib/staff/firebase-client";
 import { cn } from "@/lib/utils";
 import { checkStaffPhone, enterWithPhone, requestAccess } from "./_actions/auth";
 
@@ -26,6 +27,8 @@ export function PhoneLogin({ doctors }: { doctors: Doctor[] }) {
   const [doctorId, setDoctorId] = useState("");
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [sentAt, setSentAt] = useState(0);
+  const [mustResend, setMustResend] = useState(false);
   const [pending, start] = useTransition();
   const captchaBox = useRef<HTMLDivElement>(null);
   const otp = useRef<ReturnType<typeof createOtp> | null>(null);
@@ -42,6 +45,9 @@ export function PhoneLogin({ doctors }: { doctors: Doctor[] }) {
         otp.current ??= createOtp(() => captchaBox.current!);
         await otp.current.send(check.phone);
         setStep("code");
+        setCode("");
+        setSentAt(Date.now());
+        setMustResend(false);
       } catch (e) {
         setError(otpError(e));
       }
@@ -60,6 +66,8 @@ export function PhoneLogin({ doctors }: { doctors: Doctor[] }) {
         } else if (res?.error) setError(res.error);
       } catch (e) {
         setError(otpError(e));
+        setMustResend(needsResend(e));
+        setCode("");
       }
     });
 
@@ -150,9 +158,10 @@ export function PhoneLogin({ doctors }: { doctors: Doctor[] }) {
               placeholder="••••••"
               aria-label="OTP code"
               autoFocus
-              required
+              required={!mustResend}
               className={`${input} text-center tracking-[0.5em]`}
             />
+            <ResendCode sentAt={sentAt} onResend={sendCode} disabled={pending} urgent={mustResend} className="self-start text-trust" />
           </>
         ) : (
           <>
@@ -221,7 +230,7 @@ export function PhoneLogin({ doctors }: { doctors: Doctor[] }) {
           </p>
         ) : null}
         <button
-          disabled={pending}
+          disabled={pending || (step === "code" && mustResend)}
           className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-trust py-3 text-base font-bold text-white disabled:opacity-60"
         >
           {pending ? <Loader2 className="size-4 animate-spin" /> : null}

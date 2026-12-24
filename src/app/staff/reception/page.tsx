@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Printer, Search, UserPlus } from "lucide-react";
 import { AutoRefresh } from "@/components/staff/auto-refresh";
 import { DoctorSelect } from "@/components/staff/doctor-select";
+import { LiveSearchInput } from "@/components/staff/live-search";
 import { StaffLoading, StaffShell } from "@/components/staff/shell";
 import { StatusBadge } from "@/components/staff/status-badge";
 import { SubmitButton } from "@/components/staff/submit-button";
@@ -53,7 +54,7 @@ async function Reception({ searchParams }: Props) {
     ? await db.patient.findMany({
         where: {
           OR: [
-            ...(digits.length >= 4
+            ...(digits.length >= 3
               ? [{ phone: { contains: digits.slice(-10) } }]
               : []),
             { uhid: { contains: term.toUpperCase() } },
@@ -66,8 +67,9 @@ async function Reception({ searchParams }: Props) {
       })
     : [];
 
-  const showForm = showNew === "1" || (term && results.length === 0);
   const looksLikePhone = digits.length >= 10;
+  const showForm =
+    showNew === "1" || (results.length === 0 && (looksLikePhone || (!digits && term.length >= 3)));
 
   return (
     <StaffShell staff={staff} title="Reception" active="/staff/reception">
@@ -78,12 +80,11 @@ async function Reception({ searchParams }: Props) {
             <label className="relative min-w-0 flex-1">
               <span className="sr-only">Search patient</span>
               <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted" />
-              <input
-                name="q"
+              <LiveSearchInput
                 defaultValue={term}
                 autoFocus
-                className={`${input} pl-12 text-lg`}
-                placeholder="Mobile number, name or SH-ID"
+                className={`${input} pl-12 pr-10 text-lg`}
+                placeholder="Type mobile number, name or SH-ID"
               />
             </label>
             <button className="shrink-0 rounded-xl bg-dept px-5 font-bold text-white">

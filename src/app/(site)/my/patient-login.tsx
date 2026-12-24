@@ -2,7 +2,8 @@
 
 import { useRef, useState, useTransition } from "react";
 import { Loader2, ShieldCheck } from "lucide-react";
-import { createOtp, otpEnabled, otpError } from "@/lib/staff/firebase-client";
+import { ResendCode } from "@/components/staff/resend-code";
+import { createOtp, needsResend, otpEnabled, otpError } from "@/lib/staff/firebase-client";
 import { toE164 } from "@/lib/staff/phone";
 import { patientLogin } from "./actions";
 
@@ -11,6 +12,8 @@ export function PatientLogin() {
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [sentAt, setSentAt] = useState(0);
+  const [mustResend, setMustResend] = useState(false);
   const [pending, start] = useTransition();
   const captchaBox = useRef<HTMLDivElement>(null);
   const otp = useRef<ReturnType<typeof createOtp> | null>(null);
@@ -28,6 +31,9 @@ export function PatientLogin() {
         otp.current ??= createOtp(() => captchaBox.current!);
         await otp.current.send(e164);
         setStep("code");
+        setCode("");
+        setSentAt(Date.now());
+        setMustResend(false);
       } catch (e) {
         setError(otpError(e));
       }
@@ -42,6 +48,8 @@ export function PatientLogin() {
         if (res?.error) setError(res.error);
       } catch (e) {
         setError(otpError(e));
+        setMustResend(needsResend(e));
+        setCode("");
       }
     });
 
@@ -99,9 +107,10 @@ export function PatientLogin() {
               placeholder="••••••"
               aria-label="OTP code"
               autoFocus
-              required
+              required={!mustResend}
               className={`${input} text-center tracking-[0.5em]`}
             />
+            <ResendCode sentAt={sentAt} onResend={sendCode} disabled={pending} urgent={mustResend} className="self-start text-teal-700" />
           </>
         )}
         {error ? (
@@ -110,7 +119,7 @@ export function PatientLogin() {
           </p>
         ) : null}
         <button
-          disabled={pending}
+          disabled={pending || (step === "code" && mustResend)}
           className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-obsidian py-3 text-base font-bold text-white disabled:opacity-60"
         >
           {pending ? <Loader2 className="size-4 animate-spin" /> : null}

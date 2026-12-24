@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { BedDouble, Banknote, CreditCard, FilePlus2, ReceiptIndianRupee, Search, Smartphone, Wallet } from "lucide-react";
 import { AutoRefresh } from "@/components/staff/auto-refresh";
 import { StaffLoading, StaffShell } from "@/components/staff/shell";
+import { LiveSearchInput } from "@/components/staff/live-search";
 import { StatusBadge } from "@/components/staff/status-badge";
 import { db } from "@/lib/db";
 import { billState, rupees, rupeesShort } from "@/lib/staff/money";
@@ -90,11 +91,10 @@ async function Billing({ searchParams }: Props) {
         <label className="relative min-w-0 flex-1">
           <span className="sr-only">Find patient</span>
           <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted" />
-          <input
-            name="q"
+          <LiveSearchInput
             defaultValue={term}
             placeholder="New bill for… name, phone or UHID"
-            className="w-full rounded-2xl border border-line bg-white py-3.5 pl-12 pr-4 text-base outline-none focus:border-dept focus:ring-4 focus:ring-dept/15"
+            className="w-full rounded-2xl border border-line bg-white py-3.5 pl-12 pr-10 text-base outline-none focus:border-dept focus:ring-4 focus:ring-dept/15"
           />
         </label>
         <button className="shrink-0 rounded-2xl bg-dept px-5 font-bold text-white">Find</button>
