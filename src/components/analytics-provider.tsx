@@ -31,7 +31,8 @@ export function AnalyticsProvider() {
 
   return (
     <>
-      <Script src={`https://www.googletagmanager.com/gtag/js?id=${primary}`} strategy="afterInteractive" />
+      {/* The small queue is set up right away so early clicks/calls are kept; the ~350 KB library waits until the page has loaded. */}
+      <Script src={`https://www.googletagmanager.com/gtag/js?id=${primary}`} strategy="lazyOnload" />
       <Script id="gtag-init" strategy="afterInteractive">
         {`
           window.dataLayer = window.dataLayer || [];

@@ -39,7 +39,7 @@ export function SiteHeader() {
       <div className="container-page flex h-16 items-center justify-between sm:h-20">
         <Link href="/" className="flex items-center gap-3" onClick={() => setOpen(false)}>
           <span className="relative size-10 overflow-hidden rounded-full border border-line bg-white sm:size-11">
-            <Image src="/images/hospital-3d.png" alt="" fill sizes="44px" className="object-cover" priority />
+            <Image src="/images/hospital-3d.png" alt="" fill sizes="44px" className="object-cover" loading="eager" />
           </span>
           <span className="leading-tight">
             <span className="block text-[1.05rem] font-extrabold tracking-tight">Shantilal Hospital</span>

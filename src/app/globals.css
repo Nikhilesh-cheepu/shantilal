@@ -132,9 +132,16 @@ body {
 
 /* Pre-hydration hidden state for GSAP-driven reveals (class added by inline script, never under reduced motion). */
 html.gsap-ready [data-reveal],
-html.gsap-ready [data-hero],
 html.gsap-ready [data-batch] > * {
   opacity: 0;
+}
+
+/* Hero is visible from the first paint (it is the LCP); the entrance only moves it, so no JS is needed. */
+[data-hero] {
+  animation: hero-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes hero-in {
+  from { transform: translateY(18px); }
 }
 
 @layer components {
@@ -179,7 +186,7 @@ html.gsap-ready [data-batch] > * {
 
 @media (prefers-reduced-motion: reduce) {
   html.gsap-ready [data-reveal],
-  html.gsap-ready [data-hero],
   html.gsap-ready [data-batch] > * { opacity: 1 !important; }
+  [data-hero] { animation: none; }
   .marquee-track { animation: none !important; }
 }

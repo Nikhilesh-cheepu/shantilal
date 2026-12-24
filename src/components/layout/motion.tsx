@@ -14,7 +14,6 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
 /**
  * Lenis smooth scrolling + every GSAP / ScrollTrigger animation used on the site.
  * Pages stay Server Components and opt in with data attributes:
- *   data-hero            staggered hero entrance
  *   data-reveal          fade/slide up on scroll
  *   data-batch           children animate in batches (cards grids)
  *   data-counter         animated number (data-to, data-decimals, data-suffix)
@@ -52,17 +51,7 @@ export function Motion() {
         return;
       }
 
-      // 1. Hero entrance
-      const hero = gsap.utils.toArray<HTMLElement>("[data-hero]");
-      if (hero.length) {
-        gsap.fromTo(
-          hero,
-          { y: 40, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.9, ease: "power3.out", stagger: 0.12, delay: 0.05 },
-        );
-      }
-
-      // 2. ECG heartbeat line
+      // 1. ECG heartbeat line
       gsap.utils.toArray<SVGPathElement>("[data-ecg]").forEach((path) => {
         const length = path.getTotalLength();
         gsap.set(path, { strokeDasharray: length, strokeDashoffset: length, opacity: 1 });

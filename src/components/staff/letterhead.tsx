@@ -11,7 +11,7 @@ export function Letterhead({ aside }: { aside?: ReactNode }) {
   return (
     <header>
       <div className="flex items-center justify-between gap-4">
-        <Image src={logo} alt={printBrand.legalName} priority className="h-[16mm] w-auto shrink-0" />
+        <Image src={logo} alt={printBrand.legalName} loading="eager" className="h-[16mm] w-auto shrink-0" />
         {aside ? <div className="min-w-0 text-right">{aside}</div> : null}
       </div>
       <div className="mt-2 h-[2.5px] rounded-full bg-gradient-to-r from-[#b5222b] via-[#f2b632] to-[#6f9a3a]" />

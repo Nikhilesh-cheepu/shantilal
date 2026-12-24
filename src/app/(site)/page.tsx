@@ -111,7 +111,8 @@ export default async function HomePage() {
                 src="/images/hospital-3d.png"
                 alt="3D illustration of Shantilal Hospital building"
                 fill
-                priority
+                preload
+                fetchPriority="high"
                 sizes="(min-width: 1024px) 40vw, 90vw"
                 className="object-contain p-6"
               />
