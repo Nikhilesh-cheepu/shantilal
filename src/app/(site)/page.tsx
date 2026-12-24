@@ -7,6 +7,7 @@ import { DepartmentCard } from "@/components/sections/department-card";
 import { DoctorCard } from "@/components/sections/doctor-card";
 import { EmergencyStrip } from "@/components/sections/emergency-strip";
 import { FaqList } from "@/components/sections/faq-list";
+import { InstagramFeed } from "@/components/sections/instagram-feed";
 import { MapEmbed } from "@/components/sections/map-embed";
 import { ReviewsMarquee } from "@/components/sections/reviews-marquee";
 import { TrustCounters } from "@/components/sections/trust-counters";
@@ -281,6 +282,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <InstagramFeed />
 
       {/* FAQ */}
       <section className="section" aria-labelledby="faq-heading">
