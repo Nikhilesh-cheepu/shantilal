@@ -7,6 +7,7 @@ import { requireStaff } from "@/lib/staff/session";
 import { todayIST } from "@/lib/staff/time";
 import { resetPin, toggleStaff } from "../_actions/admin";
 import { NewStaffForm } from "./new-staff-form";
+import { PhoneForm } from "./phone-form";
 
 export const metadata = { title: "Admin" };
 
@@ -101,6 +102,7 @@ async function Admin() {
                     {s.department ? ` · ${s.department}` : ""}
                   </p>
                 </div>
+                <PhoneForm staffId={s.id} phone={s.phone} />
                 <form
                   action={resetPin}
                   className="flex min-w-0 flex-1 gap-1 sm:flex-none"

@@ -39,6 +39,13 @@ export function NewStaffForm() {
         className={field}
       />
       <input
+        name="phone"
+        type="tel"
+        inputMode="numeric"
+        placeholder="Mobile for OTP login (optional)"
+        className={field}
+      />
+      <input
         name="credential"
         placeholder="Qualification (doctors)"
         className={field}

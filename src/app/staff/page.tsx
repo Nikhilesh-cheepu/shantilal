@@ -10,6 +10,7 @@ import { ROLE_HOME, getStaff } from "@/lib/staff/session";
 import { formatDate, todayIST } from "@/lib/staff/time";
 import { cn } from "@/lib/utils";
 import { chooseRole } from "./_actions/auth";
+import { PhoneLogin } from "./phone-login";
 
 export const metadata = { title: "Choose your counter" };
 
@@ -96,7 +97,9 @@ async function Picker() {
             >
               Continue as <span style={{ color: DEPT[AREA_FOR_ROLE[me.role]].color }}>{me.name}</span> <ArrowRight className="size-4" />
             </Link>
-          ) : null}
+          ) : (
+            <PhoneLogin />
+          )}
 
           <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 md:gap-5 short:mt-3 short:grid-cols-6 short:gap-2">
             {AREA_ORDER.map((area) => {

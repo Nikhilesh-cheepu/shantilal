@@ -3,6 +3,8 @@
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { DEPT, openAccess, type AreaKey } from "@/lib/staff/departments";
+import { verifiedPhone } from "@/lib/staff/firebase-token";
+import { toE164 } from "@/lib/staff/phone";
 import { verifyPin } from "@/lib/staff/pin";
 import { ROLE_HOME, createSession, destroySession } from "@/lib/staff/session";
 
@@ -48,6 +50,27 @@ export async function enterWithPin(_prev: PinState, form: FormData): Promise<Pin
   if (!staff || !verifyPin(pin, staff.pinHash)) return { error: "Wrong PIN. Try again." };
   await createSession(staff.id);
   redirect(home(areaOf(form), staff.role));
+}
+
+export type PhoneCheck = { phone?: string; error?: string };
+
+/** Step 1: only send an OTP to numbers that belong to an active staff member. */
+export async function checkStaffPhone(raw: string): Promise<PhoneCheck> {
+  const phone = toE164(raw);
+  if (!phone) return { error: "Enter a 10-digit mobile number." };
+  const staff = await db.staff.findFirst({ where: { phone, active: true }, select: { id: true } });
+  if (!staff) return { error: "This number isn't registered. Ask the admin to add it." };
+  return { phone };
+}
+
+/** Step 2: Firebase has confirmed the OTP; sign in whoever owns that number. */
+export async function enterWithPhone(idToken: string): Promise<{ error: string }> {
+  const phone = await verifiedPhone(idToken);
+  if (!phone) return { error: "Couldn't verify the code. Try again." };
+  const staff = await db.staff.findFirst({ where: { phone, active: true } });
+  if (!staff) return { error: "This number isn't registered. Ask the admin to add it." };
+  await createSession(staff.id);
+  redirect(ROLE_HOME[staff.role]);
 }
 
 export async function logout() {

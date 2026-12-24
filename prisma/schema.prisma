@@ -90,6 +90,8 @@ model Staff {
   id         String   @id @default(cuid())
   name       String
   username   String   @unique
+  /// Mobile in E.164 (+91…) for OTP login.
+  phone      String?  @unique
   pinHash    String
   role       Role
   /// Shown on prescriptions, e.g. "MBBS, D.Ortho".

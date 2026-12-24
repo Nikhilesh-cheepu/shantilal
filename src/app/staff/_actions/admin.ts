@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { toE164 } from "@/lib/staff/phone";
 import { hashPin } from "@/lib/staff/pin";
 import { requireStaff } from "@/lib/staff/session";
 
@@ -28,18 +29,24 @@ export async function createStaff(
         ),
       role: z.enum(["ADMIN", "RECEPTION", "DOCTOR", "PHARMACY", "LAB", "NURSE"]),
       pin: pinSchema,
+      phone: z.string().trim().optional(),
       credential: z.string().trim().max(80).optional(),
       department: z.string().trim().max(80).optional(),
     })
     .safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
 
-  const { pin, ...rest } = parsed.data;
+  const { pin, phone: rawPhone, ...rest } = parsed.data;
+  const phone = rawPhone ? toE164(rawPhone) : null;
+  if (rawPhone && !phone) return { error: "Mobile: enter a 10-digit number" };
   if (await db.staff.findUnique({ where: { username: rest.username } }))
     return { error: "Username already taken" };
+  if (phone && (await db.staff.findUnique({ where: { phone } })))
+    return { error: "That mobile number is already used" };
   await db.staff.create({
     data: {
       ...rest,
+      phone,
       credential: rest.credential || null,
       department: rest.department || null,
       pinHash: hashPin(pin),
@@ -59,6 +66,21 @@ export async function resetPin(form: FormData) {
     data: { pinHash: hashPin(pin.data) },
   });
   revalidatePath("/staff/admin");
+}
+
+export async function setPhone(_prev: AdminState, form: FormData): Promise<AdminState> {
+  await requireStaff(["ADMIN"]);
+  const id = String(form.get("staffId"));
+  const raw = String(form.get("phone") ?? "").trim();
+  const phone = raw ? toE164(raw) : null;
+  if (raw && !phone) return { error: "Enter a 10-digit mobile number" };
+  if (phone) {
+    const taken = await db.staff.findFirst({ where: { phone, NOT: { id } }, select: { name: true } });
+    if (taken) return { error: `Already used by ${taken.name}` };
+  }
+  await db.staff.update({ where: { id }, data: { phone } });
+  revalidatePath("/staff/admin");
+  return { ok: phone ? "Saved" : "Removed" };
 }
 
 export async function toggleStaff(form: FormData) {
