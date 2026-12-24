@@ -3,13 +3,19 @@
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { GADS_ID, GA_ID } from "@/lib/analytics";
+import { GADS_ID, GA_ID, isPrivatePath } from "@/lib/analytics";
+import { captureAttribution } from "@/lib/attribution";
 
 /** Loads gtag.js once for GA4 and/or Google Ads and sends SPA page_view events. */
 export function AnalyticsProvider() {
   const pathname = usePathname();
   const primary = GA_ID || GADS_ID;
+  const isPrivate = isPrivatePath(pathname);
   const first = useRef(true);
+
+  useEffect(() => {
+    if (!isPrivate) captureAttribution();
+  }, [pathname, isPrivate]);
 
   useEffect(() => {
     // The initial page view is sent by gtag('config'); only report client-side navigations.
@@ -17,11 +23,11 @@ export function AnalyticsProvider() {
       first.current = false;
       return;
     }
-    if (!primary || typeof window.gtag !== "function") return;
+    if (!primary || isPrivate || typeof window.gtag !== "function") return;
     window.gtag("event", "page_view", { page_path: pathname, page_location: window.location.href });
-  }, [pathname, primary]);
+  }, [pathname, primary, isPrivate]);
 
-  if (!primary) return null;
+  if (!primary || isPrivate) return null;
 
   return (
     <>

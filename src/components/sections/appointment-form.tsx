@@ -5,6 +5,7 @@ import { CheckCircle2, Loader2, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { trackConversion } from "@/lib/analytics";
+import { getAttribution } from "@/lib/attribution";
 import { appointmentSchema, departmentOptions, slots, type AppointmentInput } from "@/lib/appointment";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +32,7 @@ export function AppointmentForm({ defaultDepartment = "general", className }: { 
       const res = await fetch("/api/appointment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify({ ...values, attribution: getAttribution() }),
       });
       const data = (await res.json()) as { ok: boolean; error?: string; whatsappUrl?: string };
       if (!res.ok || !data.ok) {

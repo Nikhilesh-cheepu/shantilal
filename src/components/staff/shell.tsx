@@ -14,6 +14,7 @@ const NAV = [
   { href: "/staff/lab", label: "Lab", roles: ["LAB", "DOCTOR"] },
   { href: "/staff/ipd", label: "Wards", roles: ["NURSE", "DOCTOR", "RECEPTION"] },
   { href: "/staff/admin/stock", label: "Stock", roles: ["PHARMACY"] },
+  { href: "/staff/website", label: "Website", roles: ["RECEPTION"] },
   { href: "/staff/admin", label: "Admin", roles: [] as string[] },
 ];
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { ArrowRight, BedDouble, ClipboardList, FlaskConical, Lock, Pill, ReceiptIndianRupee, ShieldCheck, Sparkles, Stethoscope } from "lucide-react";
+import { ArrowRight, BedDouble, ClipboardList, FlaskConical, Globe, Lock, Pill, ReceiptIndianRupee, ShieldCheck, Sparkles, Stethoscope } from "lucide-react";
 import { PendingOverlay } from "@/components/staff/pending-overlay";
 import { db } from "@/lib/db";
 import { AREA_FOR_ROLE, AREA_ORDER, DEPT, openAccess, type AreaKey } from "@/lib/staff/departments";
@@ -20,6 +20,7 @@ const ICON = {
   PHARMACY: Pill,
   LAB: FlaskConical,
   WARDS: BedDouble,
+  WEBSITE: Globe,
   ADMIN: ShieldCheck,
 } as const;
 
@@ -34,15 +35,16 @@ async function Picker() {
   const open = openAccess();
   const day = todayIST();
   const since = new Date(`${day}T00:00:00+05:30`);
-  const [counts, collected, labPending, beds, occupied] = open
+  const [counts, collected, labPending, beds, occupied, newLeads] = open
     ? await Promise.all([
         db.visit.groupBy({ by: ["status"], where: { day }, _count: true }),
         db.payment.aggregate({ where: { createdAt: { gte: since }, bill: { status: "ACTIVE" } }, _sum: { amount: true } }),
         db.labOrder.count({ where: { status: { in: ["ORDERED", "SAMPLE_TAKEN"] } } }),
         db.bed.count({ where: { active: true } }),
         db.admission.count({ where: { status: "ADMITTED" } }),
+        db.lead.count({ where: { status: "NEW" } }),
       ])
-    : [[], null, 0, 0, 0];
+    : [[], null, 0, 0, 0, 0];
   const n = (s: string) => counts.find((c) => c.status === s)?._count ?? 0;
   const stat: Record<AreaKey, string | null> = open
     ? {
@@ -52,9 +54,10 @@ async function Picker() {
         PHARMACY: `${n("COMPLETED")} to give`,
         LAB: `${labPending} pending`,
         WARDS: `${beds - occupied} of ${beds} beds free`,
+        WEBSITE: newLeads ? `${newLeads} new ${newLeads === 1 ? "request" : "requests"} to call` : null,
         ADMIN: null,
       }
-    : { DOCTOR: null, RECEPTION: null, BILLING: null, PHARMACY: null, LAB: null, WARDS: null, ADMIN: null };
+    : { DOCTOR: null, RECEPTION: null, BILLING: null, PHARMACY: null, LAB: null, WARDS: null, WEBSITE: null, ADMIN: null };
 
   return (
     <main className="relative min-h-dvh overflow-hidden bg-[#F7F5EF]">
@@ -134,20 +137,32 @@ async function Picker() {
             })}
           </div>
 
-          <form action={chooseRole} className="mt-4 short:mt-3">
-            <input type="hidden" name="area" value="ADMIN" />
-            <button className="relative flex w-full items-center gap-4 overflow-hidden rounded-2xl bg-white/80 p-4 text-left shadow-sm ring-1 ring-line backdrop-blur transition hover:bg-white hover:ring-ink/15 short:p-3">
-              <span className={cn("grid size-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-white", DEPT.ADMIN.gradient)}>
-                <ShieldCheck className="size-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-bold">Admin, prices & stock</span>
-                <span className="block truncate text-sm text-muted">{DEPT.ADMIN.tagline}</span>
-              </span>
-              <ArrowRight className="size-5 text-muted" />
-              <PendingOverlay />
-            </button>
-          </form>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-4 short:mt-3 short:gap-2">
+            {(
+              [
+                ["WEBSITE", "Website leads & Google Ads"],
+                ["ADMIN", "Admin, prices & stock"],
+              ] as const
+            ).map(([area, title]) => {
+              const Icon = ICON[area];
+              return (
+                <form key={area} action={chooseRole}>
+                  <input type="hidden" name="area" value={area} />
+                  <button className="relative flex w-full items-center gap-4 overflow-hidden rounded-2xl bg-white/80 p-4 text-left shadow-sm ring-1 ring-line backdrop-blur transition hover:bg-white hover:ring-ink/15 short:p-3">
+                    <span className={cn("grid size-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-white", DEPT[area].gradient)}>
+                      <Icon className="size-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-bold">{title}</span>
+                      <span className="block truncate text-sm text-muted">{stat[area] ?? DEPT[area].tagline}</span>
+                    </span>
+                    <ArrowRight className="size-5 text-muted" />
+                    <PendingOverlay />
+                  </button>
+                </form>
+              );
+            })}
+          </div>
         </div>
       </div>
     </main>

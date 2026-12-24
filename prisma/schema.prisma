@@ -437,3 +437,57 @@ model WardNote {
 
   @@index([admissionId, createdAt])
 }
+
+enum LeadStatus {
+  NEW
+  CALLED
+  BOOKED
+  NO_ANSWER
+  SPAM
+}
+
+enum SiteAction {
+  CALL
+  WHATSAPP
+  DIRECTIONS
+  APPOINTMENT
+}
+
+/// Appointment / callback request from the public website.
+model Lead {
+  id            String     @id @default(cuid())
+  name          String
+  phone         String
+  department    String
+  preferredDate String?
+  slot          String
+  message       String?
+  status        LeadStatus @default(NEW)
+  note          String?
+  /// "google_ads", "google", "facebook", "direct", or the utm_source value.
+  source        String
+  gclid         String?
+  utmSource     String?
+  utmMedium     String?
+  utmCampaign   String?
+  landingPath   String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@index([createdAt])
+  @@index([status])
+}
+
+/// Anonymous click on a website call / WhatsApp / directions button — no personal data.
+model SiteEvent {
+  id        String     @id @default(cuid())
+  action    SiteAction
+  /// Local calendar day (Asia/Kolkata) as YYYY-MM-DD.
+  day       String
+  source    String
+  placement String?
+  path      String?
+  createdAt DateTime   @default(now())
+
+  @@index([day])
+}

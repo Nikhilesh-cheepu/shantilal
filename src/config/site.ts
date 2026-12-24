@@ -21,7 +21,7 @@ export const site = {
   tagline: "24/7 Multispeciality Care in Bagh Amberpet",
   description:
     "Shantilal Hospital is a 24/7 multispeciality hospital on Shivam Road, Bagh Amberpet, Hyderabad — emergency, ICU, operation theatre, pharmacy and diagnostics with 21 specialist departments.",
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.shantilalhospital.com").replace(/\/$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://shantilalhospital.in").replace(/\/$/, ""),
   locale: "en_IN",
 
   phone: {

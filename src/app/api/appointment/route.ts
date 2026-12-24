@@ -1,5 +1,8 @@
 import { appointmentSchema, departmentOptions, slots } from "@/lib/appointment";
+import { attributionSchema, sourceOf } from "@/lib/attribution";
 import { whatsappUrl } from "@/config/site";
+import { db } from "@/lib/db";
+import { todayIST } from "@/lib/staff/time";
 
 // Best-effort in-memory throttle (per server instance). Swap for Redis/Upstash in production.
 const hits = new Map<string, number[]>();
@@ -54,7 +57,36 @@ export async function POST(request: Request) {
     source: "website",
   };
 
-  console.info("[appointment]", JSON.stringify(lead));
+  const attr = attributionSchema.safeParse((body as { attribution?: unknown }).attribution);
+  const attribution = attr.success ? attr.data : {};
+  const source = sourceOf(attribution);
+
+  try {
+    await db.$transaction([
+      db.lead.create({
+        data: {
+          name: lead.name,
+          phone: lead.phone,
+          department: departmentLabel,
+          preferredDate: lead.preferredDate,
+          slot: slotLabel,
+          message: lead.message || null,
+          source,
+          gclid: attribution.gclid,
+          utmSource: attribution.utmSource,
+          utmMedium: attribution.utmMedium,
+          utmCampaign: attribution.utmCampaign,
+          landingPath: attribution.landingPath,
+        },
+      }),
+      db.siteEvent.create({ data: { action: "APPOINTMENT", day: todayIST(), source, path: attribution.landingPath } }),
+    ]);
+  } catch (error) {
+    // Never lose the patient's request: it is still logged and offered on WhatsApp.
+    console.error("[appointment] could not save lead", error);
+  }
+
+  console.info("[appointment]", JSON.stringify({ ...lead, source }));
 
   // Optional notification: any webhook (Zapier / Make / Slack / n8n / Google Apps Script).
   const webhook = process.env.APPOINTMENT_WEBHOOK_URL;

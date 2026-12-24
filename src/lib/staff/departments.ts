@@ -67,6 +67,15 @@ export const DEPT = {
     deep: "#be123c",
     gradient: "from-orange-500 via-rose-500 to-pink-600",
   },
+  WEBSITE: {
+    label: "Website",
+    tagline: "Leads, calls & Google Ads results",
+    href: "/staff/website",
+    role: "RECEPTION",
+    color: "#4f46e5",
+    deep: "#4338ca",
+    gradient: "from-sky-500 via-indigo-500 to-violet-600",
+  },
   ADMIN: {
     label: "Admin",
     tagline: "Staff, prices & today's numbers",
@@ -94,6 +103,7 @@ export const AREA_FOR_ROLE: Record<Role, AreaKey> = {
 /** Which area a staff screen belongs to, from its nav path. */
 export function deptForPath(path: string): AreaKey {
   if (path.startsWith("/staff/admin/stock")) return "PHARMACY";
+  if (path.startsWith(DEPT.WEBSITE.href)) return "WEBSITE";
   for (const key of AREA_ORDER) if (path.startsWith(DEPT[key].href)) return key;
   return "ADMIN";
 }
