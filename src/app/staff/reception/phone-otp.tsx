@@ -15,7 +15,6 @@ export function PhoneOtp({ defaultPhone, className }: { defaultPhone?: string; c
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [token, setToken] = useState("");
-  const [skip, setSkip] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const captchaBox = useRef<HTMLDivElement>(null);
@@ -66,7 +65,7 @@ export function PhoneOtp({ defaultPhone, className }: { defaultPhone?: string; c
           placeholder="10-digit mobile"
           aria-label="Mobile number"
         />
-        {enabled && !skip ? (
+        {enabled ? (
           verified ? (
             <span className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl bg-emerald-50 px-3 text-sm font-bold text-emerald-700 ring-1 ring-emerald-200">
               <BadgeCheck className="size-4" /> Verified
@@ -79,7 +78,7 @@ export function PhoneOtp({ defaultPhone, className }: { defaultPhone?: string; c
         ) : null}
       </div>
 
-      {enabled && !skip && sentTo && !verified ? (
+      {enabled && sentTo && !verified ? (
         <div className="flex gap-2">
           <input
             value={code}
@@ -107,19 +106,16 @@ export function PhoneOtp({ defaultPhone, className }: { defaultPhone?: string; c
         </p>
       ) : null}
 
-      {enabled ? (
-        <label className="flex items-center gap-2 text-sm text-muted">
-          <input type="checkbox" name="skipOtp" checked={skip} onChange={(e) => setSkip(e.target.checked)} className="size-4" />
-          Patient doesn&apos;t have the phone with them — skip OTP
-        </label>
+      {!verified ? (
+        <p className="text-xs text-muted">The patient must read out the OTP sent to their phone before you can save.</p>
       ) : null}
-      <input type="hidden" name="otpToken" value={verified && !skip ? token : ""} />
-      {enabled && !skip && !verified ? (
+      <input type="hidden" name="otpToken" value={verified ? token : ""} />
+      {!verified ? (
         <input
           required
           value=""
           onChange={() => {}}
-          onInvalid={(e) => e.currentTarget.setCustomValidity("Verify the mobile number with OTP, or tick “skip OTP”.")}
+          onInvalid={(e) => e.currentTarget.setCustomValidity("Verify the patient's mobile number with OTP first.")}
           tabIndex={-1}
           aria-hidden
           className="pointer-events-none h-0 w-full opacity-0"

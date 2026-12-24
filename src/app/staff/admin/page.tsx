@@ -96,6 +96,11 @@ async function Admin() {
                 <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
                   <p className="truncate font-semibold">{r.name}</p>
                   <p className="text-xs text-muted">
+                    {r.role ? (
+                      <span className="mr-1 rounded-full bg-white px-2 py-0.5 font-bold text-amber-800 ring-1 ring-amber-200">
+                        {r.staffId ? "Doctor (from list)" : `Says: ${ROLE_LABEL[r.role]}`}
+                      </span>
+                    ) : null}
                     <span className="font-mono">{displayPhone(r.phone)}</span> · verified by OTP
                   </p>
                 </div>
@@ -104,7 +109,13 @@ async function Admin() {
                   <select
                     name="access"
                     required
-                    defaultValue=""
+                    defaultValue={
+                      r.staffId && staff.some((s) => s.id === r.staffId && !s.phone)
+                        ? `staff:${r.staffId}`
+                        : r.role
+                          ? `new:${r.role}`
+                          : ""
+                    }
                     className="min-h-10 w-full min-w-0 rounded-lg border border-line bg-white px-2 text-base pointer-coarse:min-h-11 pointer-fine:text-sm sm:w-64"
                   >
                     <option value="" disabled>
@@ -127,14 +138,14 @@ async function Admin() {
                         ))}
                     </optgroup>
                   </select>
-                  <SubmitButton className="min-h-10 shrink-0 rounded-lg bg-dept px-3 text-sm font-bold text-white pointer-coarse:min-h-11">
-                    Give access
+                  <SubmitButton className="min-h-10 shrink-0 rounded-lg bg-emerald-600 px-3 text-sm font-bold text-white pointer-coarse:min-h-11">
+                    Approve
                   </SubmitButton>
                 </form>
                 <form action={rejectAccess}>
                   <input type="hidden" name="requestId" value={r.id} />
-                  <SubmitButton className="min-h-10 rounded-lg border border-line bg-white px-3 text-sm font-semibold pointer-coarse:min-h-11">
-                    Refuse
+                  <SubmitButton className="min-h-10 rounded-lg border border-red-200 bg-white px-3 text-sm font-semibold text-red-700 pointer-coarse:min-h-11">
+                    Deny
                   </SubmitButton>
                 </form>
               </li>
@@ -145,11 +156,23 @@ async function Admin() {
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <section className="min-w-0">
-          <h2 className="mb-2 text-sm font-bold uppercase tracking-widest text-muted">
-            Staff · {staff.length}
-          </h2>
-          <ul className="divide-y divide-line rounded-2xl border border-line bg-white">
-            {staff.map((s) => (
+          {[
+            { title: "Doctors", people: staff.filter((s) => s.role === "DOCTOR") },
+            { title: "Other staff", people: staff.filter((s) => s.role !== "DOCTOR") },
+          ].map((group) => (
+          <details key={group.title} className="group mb-4 rounded-2xl border border-line bg-white">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-bold">
+              <span>
+                {group.title} · {group.people.length}
+                <span className="ml-2 text-sm font-normal text-muted">
+                  {group.people.filter((s) => s.phone).length} with mobile login
+                </span>
+              </span>
+              <span className="text-sm font-semibold text-muted group-open:hidden">Show ▾</span>
+              <span className="hidden text-sm font-semibold text-muted group-open:inline">Hide ▴</span>
+            </summary>
+          <ul className="divide-y divide-line border-t border-line">
+            {group.people.map((s) => (
               <li
                 key={s.id}
                 className={`flex flex-wrap items-center gap-x-3 gap-y-2 p-3 ${s.active ? "" : "opacity-50"}`}
@@ -211,6 +234,8 @@ async function Admin() {
               </li>
             ))}
           </ul>
+          </details>
+          ))}
         </section>
         <section>
           <h2 className="mb-2 text-sm font-bold uppercase tracking-widest text-muted">

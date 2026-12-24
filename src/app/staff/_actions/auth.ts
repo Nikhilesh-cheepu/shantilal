@@ -67,10 +67,10 @@ export async function checkStaffPhone(raw: string): Promise<PhoneCheck> {
   return { phone, known: Boolean(staff) };
 }
 
-export type PhoneLoginResult = { error?: string; pending?: string };
+export type PhoneLoginResult = { error?: string; pending?: string; needsDetails?: boolean };
 
-/** Step 2: Firebase has confirmed the OTP. Staff go to their screen; new numbers wait for the admin to grant access. */
-export async function enterWithPhone(idToken: string, rawName?: string): Promise<PhoneLoginResult> {
+/** Step 2: Firebase has confirmed the OTP. Staff go to their screen; new numbers say who they are and wait for the admin. */
+export async function enterWithPhone(idToken: string): Promise<PhoneLoginResult> {
   const phone = await verifiedPhone(idToken);
   if (!phone) return { error: "Couldn't verify the code. Try again." };
   const staff = await db.staff.findUnique({ where: { phone } });
@@ -79,15 +79,42 @@ export async function enterWithPhone(idToken: string, rawName?: string): Promise
     redirect(ROLE_HOME[staff.role]);
   }
   if (staff) return { error: "This account is disabled. Ask the admin." };
-  const name = (rawName ?? "").trim().slice(0, 80);
   const request = await db.accessRequest.findUnique({ where: { phone } });
-  if (!request && name.length < 2) return { error: "Enter your name." };
+  return request ? { pending: request.name } : { needsDetails: true };
+}
+
+const SIGNUP_ROLES = ["DOCTOR", "RECEPTION", "PHARMACY", "LAB", "NURSE"] as const;
+
+/** Step 3 for new numbers: "I am a doctor (pick your name)" or "I am reception/pharmacy/… (type your name)". */
+export async function requestAccess(
+  idToken: string,
+  input: { role: string; name?: string; staffId?: string },
+): Promise<PhoneLoginResult> {
+  const phone = await verifiedPhone(idToken);
+  if (!phone) return { error: "Your login expired. Send a new code." };
+  if (await db.staff.findUnique({ where: { phone } })) return { error: "This number already has access. Log in again." };
+  const role = SIGNUP_ROLES.find((r) => r === input.role);
+  if (!role) return { error: "Choose what you work as." };
+
+  let name = (input.name ?? "").trim().slice(0, 80);
+  let staffId: string | null = null;
+  if (role === "DOCTOR" && input.staffId) {
+    const doctor = await db.staff.findFirst({
+      where: { id: input.staffId, role: "DOCTOR", phone: null },
+      select: { id: true, name: true },
+    });
+    if (!doctor) return { error: "That doctor already has a login. Ask the admin." };
+    staffId = doctor.id;
+    name = doctor.name;
+  }
+  if (name.length < 2) return { error: role === "DOCTOR" ? "Choose your name from the list." : "Enter your full name." };
+
   await db.accessRequest.upsert({
     where: { phone },
-    create: { phone, name },
-    update: name.length >= 2 ? { name } : {},
+    create: { phone, name, role, staffId },
+    update: { name, role, staffId },
   });
-  return { pending: name.length >= 2 ? name : request!.name };
+  return { pending: name };
 }
 
 export async function logout() {

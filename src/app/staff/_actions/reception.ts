@@ -55,15 +55,11 @@ export async function registerAndCheckIn(
     };
 
   const { doctorId, ...p } = parsed.data;
-  let phoneVerifiedAt: Date | null = null;
   const otpToken = String(form.get("otpToken") ?? "");
-  if (otpToken) {
-    if ((await verifiedPhone(otpToken)) !== `+91${p.phone}`)
-      return { error: "The OTP was for a different number. Verify again." };
-    phoneVerifiedAt = new Date();
-  } else if (process.env.NEXT_PUBLIC_FIREBASE_API_KEY && form.get("skipOtp") !== "on") {
-    return { error: "Verify the mobile number with OTP, or tick “skip OTP”." };
-  }
+  if (!otpToken) return { error: "Verify the patient's mobile number with the OTP sent to their phone." };
+  if ((await verifiedPhone(otpToken)) !== `+91${p.phone}`)
+    return { error: "The OTP was for a different number. Verify again." };
+  const phoneVerifiedAt = new Date();
   const day = todayIST();
   const visit = await db.$transaction(async (tx) => {
     const uhid = await nextUhid(tx);

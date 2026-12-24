@@ -36,7 +36,7 @@ const docSelect = { id: true, name: true, createdAt: true } as const;
 
 async function loadRecords(phone: string) {
   return db.patient.findMany({
-    where: { phone },
+    where: { phone, phoneVerifiedAt: { not: null } },
     orderBy: { createdAt: "asc" },
     include: {
       visits: {

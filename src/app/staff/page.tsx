@@ -104,7 +104,13 @@ async function Picker() {
             </Link>
           ) : (
             <>
-              <PhoneLogin />
+              <PhoneLogin
+                doctors={await db.staff.findMany({
+                  where: { role: "DOCTOR", active: true, phone: null },
+                  orderBy: { name: "asc" },
+                  select: { id: true, name: true, department: true },
+                })}
+              />
               {!open ? (
                 <p className="mt-4 text-sm text-muted">
                   New staff: log in with your number and the admin will give you access.{" "}

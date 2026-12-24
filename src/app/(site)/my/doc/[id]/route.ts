@@ -6,7 +6,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const phone = await patientPhone();
   if (!phone) return new Response("Please log in", { status: 401 });
   const { id } = await params;
-  const doc = await db.document.findFirst({ where: { id, patient: { phone } } });
+  const doc = await db.document.findFirst({ where: { id, patient: { phone, phoneVerifiedAt: { not: null } } } });
   if (!doc) return new Response("Not found", { status: 404 });
   return new Response(new Uint8Array(doc.data), {
     headers: {

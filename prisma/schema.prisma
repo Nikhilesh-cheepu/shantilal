@@ -462,6 +462,10 @@ model AccessRequest {
   id        String   @id @default(cuid())
   phone     String   @unique
   name      String
+  /// What the person said they are when signing up.
+  role      Role?
+  /// Doctors pick their existing account from the list.
+  staffId   String?
   createdAt DateTime @default(now())
 }
 
