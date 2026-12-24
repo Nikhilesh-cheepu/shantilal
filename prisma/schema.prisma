@@ -458,6 +458,19 @@ enum SiteAction {
 
 /// Appointment / callback request from the public website.
 /// Someone verified their mobile by OTP but has no staff account yet; admin grants access.
+/// Work reports and update notes shown to the admin (Admin → Updates & reports).
+model AdminReport {
+  id        String   @id @default(cuid())
+  title     String
+  /// One line shown in the list.
+  summary   String
+  /// "## Heading", "- bullet", "**bold**" and plain paragraphs.
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
 model AccessRequest {
   id        String   @id @default(cuid())
   phone     String   @unique

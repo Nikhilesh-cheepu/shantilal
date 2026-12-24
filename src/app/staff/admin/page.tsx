@@ -56,12 +56,20 @@ async function Admin() {
       title="Admin"
       active="/staff/admin"
       actions={
+        <>
+        <Link
+          href="/staff/admin/reports"
+          className="inline-flex min-h-11 items-center rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-bold"
+        >
+          Updates & reports
+        </Link>
         <Link
           href="/staff/admin/prices"
           className="inline-flex min-h-11 items-center rounded-xl bg-dept px-4 py-2.5 text-sm font-bold text-white"
         >
           Prices & charges
         </Link>
+        </>
       }
     >
       <div className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
