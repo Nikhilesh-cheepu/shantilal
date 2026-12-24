@@ -3,7 +3,7 @@ import { allDoctors, getPage, pages, roster, type DepartmentPage } from "@/data/
 
 const HOSPITAL_ID = `${site.url}/#hospital`;
 
-const sameAs = [site.maps.shortUrl, site.maps.shareUrl, site.social.instagram].filter(Boolean);
+const sameAs = [site.maps.shortUrl, site.maps.shareUrl, site.social.instagram, site.social.facebook, site.social.youtube].filter(Boolean);
 
 const uniqueSpecialties = Array.from(new Set(roster.flatMap((r) => r.schemaSpecialty))).map(
   (s) => `https://schema.org/${s}`,

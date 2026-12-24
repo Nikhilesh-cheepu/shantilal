@@ -3,8 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Phone, X } from "lucide-react";
+import { Menu, Phone, UserRound, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { SocialLinks } from "@/components/ui/social-links";
 import { navLinks, site } from "@/config/site";
 import { trackConversion } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
@@ -67,6 +68,13 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Link
+            href="/my"
+            className="hidden min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold hover:border-ink/20 md:inline-flex"
+          >
+            <UserRound className="size-4" aria-hidden />
+            My records
+          </Link>
           <a
             href={`tel:${site.phone.tel}`}
             onClick={() => trackConversion("call", { placement: "header" })}
@@ -104,7 +112,15 @@ export function SiteHeader() {
               {l.label}
             </Link>
           ))}
+          <Link
+            href="/my"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-3 border-b border-line py-5 text-3xl font-extrabold tracking-tight text-teal-700 short:py-3 short:text-xl"
+          >
+            <UserRound className="size-7 short:size-5" aria-hidden /> My records
+          </Link>
         </nav>
+        <SocialLinks className="mt-6 short:mt-3" itemClassName="border border-line bg-white text-ink" />
         <p className="eyebrow mt-8 short:mt-4">Open 24 hours</p>
         <a
           href={`tel:${site.phone.tel}`}

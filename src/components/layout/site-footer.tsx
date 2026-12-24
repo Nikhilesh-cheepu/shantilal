@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MapPin, Clock } from "lucide-react";
 import { PhoneText } from "@/components/ui/cta";
+import { SocialLinks } from "@/components/ui/social-links";
 import { navLinks, site } from "@/config/site";
 import { pages } from "@/data/departments";
 
@@ -15,6 +16,8 @@ export function SiteFooter() {
           <p className="mt-6 inline-flex items-center gap-2 rounded-full bg-emerald/15 px-3 py-1.5 font-mono text-[0.7rem] font-bold uppercase tracking-widest text-emerald-soft">
             <span className="size-1.5 rounded-full bg-emerald-soft" /> Open 24 hours
           </p>
+          <p className="mt-6 text-sm font-semibold text-white/80">Follow us</p>
+          <SocialLinks className="mt-2" itemClassName="bg-white/10 text-white hover:bg-white hover:text-obsidian" />
         </div>
 
         <nav aria-label="Footer">
@@ -32,6 +35,11 @@ export function SiteFooter() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href="/my" className="inline-block py-1 font-semibold text-gold-soft hover:underline pointer-coarse:py-2.5">
+                My records (patient login)
+              </Link>
+            </li>
           </ul>
         </nav>
 
