@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -43,6 +44,7 @@ async function readSession() {
   const expected = Buffer.from(sign(`${staffId}.${exp}`));
   const given = Buffer.from(sig);
   if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
+  await io();
   if (Number(exp) < Date.now() / 1000) return null;
   return staffId;
 }

@@ -4,6 +4,7 @@ import { CalendarCheck, CheckCircle2, CircleAlert, ExternalLink, MessageCircle, 
 import { AutoRefresh } from "@/components/staff/auto-refresh";
 import { StaffLoading, StaffShell } from "@/components/staff/shell";
 import { SubmitButton } from "@/components/staff/submit-button";
+import { WebsiteTabs } from "@/components/staff/website-tabs";
 import { site } from "@/config/site";
 import type { LeadStatus, SiteAction } from "@/generated/prisma/enums";
 import { GADS_ID, GA_ID } from "@/lib/analytics";
@@ -101,6 +102,7 @@ async function Website({ searchParams }: Props) {
       }
     >
       <AutoRefresh seconds={30} />
+      <WebsiteTabs active="/staff/website" />
 
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {ACTIONS.map(({ key, label, Icon, color }) => {
