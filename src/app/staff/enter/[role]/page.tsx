@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { db } from "@/lib/db";
@@ -17,6 +17,7 @@ async function Enter({ params }: Props) {
   if (!(area in DEPT)) notFound();
   const d = DEPT[area];
   const role = d.role;
+  if (!openAccess() && role !== "ADMIN") redirect("/staff");
   const open = openAccess() && role !== "ADMIN";
   const people = await db.staff.findMany({
     where: { role, active: true },

@@ -6,7 +6,7 @@ import { DEPT, openAccess, type AreaKey } from "@/lib/staff/departments";
 import { verifiedPhone } from "@/lib/staff/firebase-token";
 import { toE164 } from "@/lib/staff/phone";
 import { verifyPin } from "@/lib/staff/pin";
-import { ROLE_HOME, createSession, destroySession } from "@/lib/staff/session";
+import { ROLE_HOME, createSession, destroySession, getStaff } from "@/lib/staff/session";
 
 export type PinState = { error?: string };
 
@@ -24,6 +24,9 @@ export async function chooseRole(form: FormData) {
   const area = areaOf(form);
   if (!area) redirect("/staff");
   const role = DEPT[area].role;
+  const me = await getStaff();
+  if (me && (me.role === "ADMIN" || me.role === role)) redirect(DEPT[area].href);
+  if (!openAccess() && role !== "ADMIN") redirect("/staff");
   if (openAccess() && role !== "ADMIN") {
     const people = await db.staff.findMany({ where: { role, active: true }, select: { id: true }, take: 2 });
     if (people.length === 1) {
@@ -48,6 +51,7 @@ export async function enterWithPin(_prev: PinState, form: FormData): Promise<Pin
   if (!/^\d{4,6}$/.test(pin)) return { error: "Enter your 4–6 digit PIN." };
   const staff = await db.staff.findFirst({ where: { id: String(form.get("staffId")), active: true } });
   if (!staff || !verifyPin(pin, staff.pinHash)) return { error: "Wrong PIN. Try again." };
+  if (!openAccess() && staff.role !== "ADMIN") return { error: "Staff log in with their mobile number." };
   await createSession(staff.id);
   redirect(home(areaOf(form), staff.role));
 }

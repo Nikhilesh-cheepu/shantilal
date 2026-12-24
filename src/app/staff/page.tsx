@@ -34,9 +34,12 @@ async function Picker() {
   await connection();
   const me = await getStaff();
   const open = openAccess();
+  const allowed = (area: AreaKey) => open || me?.role === "ADMIN" || (!!me && DEPT[area].role === me.role);
+  const tiles = AREA_ORDER.filter(allowed);
+  const extras = (["WEBSITE", "ADMIN"] as const).filter(allowed);
   const day = todayIST();
   const since = new Date(`${day}T00:00:00+05:30`);
-  const [counts, collected, labPending, beds, occupied, newLeads] = open
+  const [counts, collected, labPending, beds, occupied, newLeads] = me || open
     ? await Promise.all([
         db.visit.groupBy({ by: ["status"], where: { day }, _count: true }),
         db.payment.aggregate({ where: { createdAt: { gte: since }, bill: { status: "ACTIVE" } }, _sum: { amount: true } }),
@@ -47,7 +50,7 @@ async function Picker() {
       ])
     : [[], null, 0, 0, 0, 0];
   const n = (s: string) => counts.find((c) => c.status === s)?._count ?? 0;
-  const stat: Record<AreaKey, string | null> = open
+  const stat: Record<AreaKey, string | null> = me || open
     ? {
         DOCTOR: `${n("WAITING") + n("IN_CONSULT")} waiting`,
         RECEPTION: `${counts.reduce((a, c) => a + (c.status === "CANCELLED" ? 0 : c._count), 0)} today`,
@@ -89,7 +92,9 @@ async function Picker() {
 
         <div className="flex flex-1 flex-col justify-center py-6 short:py-2">
           <p className="text-sm font-semibold text-muted">{greeting()} 👋</p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-5xl short:text-2xl">Choose your counter</h1>
+          <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-5xl short:text-2xl">
+            {me || open ? "Choose your counter" : "Staff login"}
+          </h1>
           {me ? (
             <Link
               href={ROLE_HOME[me.role]}
@@ -98,11 +103,22 @@ async function Picker() {
               Continue as <span style={{ color: DEPT[AREA_FOR_ROLE[me.role]].color }}>{me.name}</span> <ArrowRight className="size-4" />
             </Link>
           ) : (
-            <PhoneLogin />
+            <>
+              <PhoneLogin />
+              {!open ? (
+                <p className="mt-4 text-sm text-muted">
+                  New staff: log in with your number and the admin will give you access.{" "}
+                  <Link href="/staff/enter/admin" className="inline-flex min-h-11 items-center gap-1 font-semibold text-ink underline">
+                    <Lock className="size-3.5" /> Admin login
+                  </Link>
+                </p>
+              ) : null}
+            </>
           )}
 
+          {tiles.length ? (
           <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 md:gap-5 short:mt-3 short:grid-cols-6 short:gap-2">
-            {AREA_ORDER.map((area) => {
+            {tiles.map((area) => {
               const d = DEPT[area];
               const Icon = ICON[area];
               return (
@@ -123,7 +139,6 @@ async function Picker() {
                     <span className="relative min-w-0 w-full">
                       <span className="flex items-center gap-2 text-lg font-extrabold leading-tight tracking-tight sm:text-2xl md:text-[1.7rem] short:text-sm">
                         {d.label}
-                        {!open ? <Lock className="size-4 opacity-70" /> : null}
                       </span>
                       <span className="mt-0.5 hidden text-sm text-white/80 sm:block short:hidden">{d.tagline}</span>
                       {stat[area] ? (
@@ -139,14 +154,12 @@ async function Picker() {
               );
             })}
           </div>
+          ) : null}
 
+          {extras.length ? (
           <div className="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-4 short:mt-3 short:gap-2">
-            {(
-              [
-                ["WEBSITE", "Website leads & Google Ads"],
-                ["ADMIN", "Admin, prices & stock"],
-              ] as const
-            ).map(([area, title]) => {
+            {extras.map((area) => {
+              const title = area === "WEBSITE" ? "Website leads & Google Ads" : "Admin, prices & stock";
               const Icon = ICON[area];
               return (
                 <form key={area} action={chooseRole}>
@@ -166,6 +179,7 @@ async function Picker() {
               );
             })}
           </div>
+          ) : null}
         </div>
       </div>
     </main>
