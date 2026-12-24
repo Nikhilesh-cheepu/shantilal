@@ -177,7 +177,7 @@ async function Admin() {
                 key={s.id}
                 className={`flex flex-wrap items-center gap-x-3 gap-y-2 p-3 ${s.active ? "" : "opacity-50"}`}
               >
-                <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
+                <div className="min-w-0 basis-full">
                   <p className="truncate font-semibold">{s.name}</p>
                   <p className="truncate text-xs text-muted">
                     {ROLE_LABEL[s.role]} ·{" "}
