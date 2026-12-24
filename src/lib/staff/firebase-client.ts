@@ -13,7 +13,8 @@ const FIREBASE_ERRORS: Record<string, string> = {
 
 export function otpError(e: unknown) {
   const code = (e as { code?: string })?.code ?? "";
-  return FIREBASE_ERRORS[code] ?? "Couldn't send the code. Try again.";
+  console.error("OTP error", e);
+  return FIREBASE_ERRORS[code] ?? `Couldn't send the code. Try again. (${code || (e as Error)?.message || "unknown"})`;
 }
 
 export const otpEnabled = () => Boolean(process.env.NEXT_PUBLIC_FIREBASE_API_KEY);
