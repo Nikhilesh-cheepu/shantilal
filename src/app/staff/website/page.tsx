@@ -293,7 +293,6 @@ function TrackingStatus() {
       ].every(Boolean),
     },
     { label: "Google Analytics 4", ok: Boolean(GA_ID) },
-    { label: "Search Console verification", ok: Boolean(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION) },
   ];
   const domain = new URL(site.url).host;
   const links = [
