@@ -4,7 +4,8 @@ import { Moon, Sun, Sunset } from "lucide-react";
 import { PrintControls } from "@/components/staff/print-controls";
 import { Qr } from "@/components/staff/qr";
 import { StaffLoading } from "@/components/staff/shell";
-import { site } from "@/config/site";
+import { Letterhead, ServicesFooter } from "@/components/staff/letterhead";
+import { printBrand } from "@/config/print";
 import { db } from "@/lib/db";
 import { WhatsAppLink } from "@/components/staff/whatsapp-link";
 import { visitMessage } from "@/lib/staff/messages";
@@ -80,35 +81,31 @@ async function Rx({ params, searchParams }: Props) {
         />
       </PrintControls>
       <article className="mx-auto w-full max-w-[148mm] bg-white p-4 text-black shadow-sm sm:rounded-lg sm:p-6 print:rounded-none print:p-0 print:shadow-none">
-        <header className="flex items-start justify-between border-b-2 border-black pb-3">
-          <div>
-            <p className="text-xl font-extrabold leading-tight">{site.name}</p>
-            <p className="text-[11px] leading-snug">{site.address.full}</p>
-            <p className="text-[11px]">24/7 · {site.phone.display}</p>
-          </div>
-          <div className="text-right text-sm">
-            <p className="font-bold">{visit.doctor.name}</p>
-            {visit.doctor.credential ? (
-              <p className="text-xs">{visit.doctor.credential}</p>
-            ) : null}
-            {visit.doctor.department ? (
-              <p className="text-xs">{visit.doctor.department}</p>
-            ) : null}
-          </div>
-        </header>
+        <Letterhead
+          aside={
+            <div className="text-sm leading-tight">
+              <p className="font-bold" style={{ color: printBrand.red }}>
+                {visit.doctor.name}
+              </p>
+              {visit.doctor.credential ? <p className="text-xs">{visit.doctor.credential}</p> : null}
+              {visit.doctor.department ? <p className="text-xs text-black/70">{visit.doctor.department}</p> : null}
+            </div>
+          }
+        />
 
-        <section className="mt-3 flex items-center justify-between gap-3 border-b border-black/20 pb-3 text-sm">
-          <div>
-            <p className="text-base font-bold">
+        <section className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-[#faf6ee] px-3 py-2 text-sm">
+          <div className="min-w-0">
+            <p className="text-base font-bold leading-tight">
               {p.name} · {p.age ?? "–"}
               {sexLabel[p.sex]}
             </p>
-            <p className="font-mono text-xs">
-              {p.uhid} · Token {visit.token} ·{" "}
-              {formatDateTime(visit.completedAt ?? visit.checkedInAt)}
+            <p className="font-mono text-xs text-black/75">
+              {p.uhid} · Token {visit.token} · {formatDateTime(visit.completedAt ?? visit.checkedInAt)}
             </p>
           </div>
-          <Qr value={slipUrl(origin, p.uhid)} size={64} />
+          <div className="shrink-0 rounded-md bg-white p-1">
+            <Qr value={slipUrl(origin, p.uhid)} size={56} />
+          </div>
         </section>
 
         {visit.complaints.length || visit.diagnosis ? (
@@ -129,7 +126,9 @@ async function Rx({ params, searchParams }: Props) {
         ) : null}
 
         <section className="mt-4">
-          <p className="font-serif text-3xl italic leading-none">Rx</p>
+          <p className="font-serif text-3xl italic leading-none" style={{ color: printBrand.red }}>
+            Rx
+          </p>
           <ol className="mt-2 divide-y divide-black/15">
             {visit.items.map((item, i) => (
               <li key={item.id} className="flex items-start gap-3 py-2.5">
@@ -170,7 +169,7 @@ async function Rx({ params, searchParams }: Props) {
         ) : null}
 
         {visit.followUpDays ? (
-          <section className="mt-3 rounded border-2 border-black px-3 py-2 text-sm font-bold">
+          <section className="mt-3 rounded-xl border-2 px-3 py-2 text-sm font-bold" style={{ borderColor: printBrand.red }}>
             Review after {visit.followUpDays} days ·{" "}
             {formatDate(
               addDays(
@@ -181,13 +180,11 @@ async function Rx({ params, searchParams }: Props) {
           </section>
         ) : null}
 
-        <footer className="mt-6 flex items-end justify-between text-[10px]">
-          <p>Bring this sheet and your slip on your next visit.</p>
-          <p className="text-right">
-            <span className="block h-6" />
-            {visit.doctor.name}
-          </p>
-        </footer>
+        <div className="mt-6 flex items-end justify-between gap-4 text-[10px]">
+          <p className="text-black/70">Bring this sheet and your slip on your next visit.</p>
+          <p className="shrink-0 border-t border-black/40 pt-1 text-right font-semibold">{visit.doctor.name}</p>
+        </div>
+        <ServicesFooter />
       </article>
     </div>
   );

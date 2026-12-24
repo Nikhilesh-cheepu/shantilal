@@ -1,4 +1,5 @@
-import { site } from "@/config/site";
+import { printBrand } from "@/config/print";
+import { Letterhead, ServicesFooter } from "./letterhead";
 import type { Admission, Bed, Patient, Staff, Ward } from "@/generated/prisma/client";
 import { stayDaysLabel } from "@/lib/staff/ipd";
 import { formatDateTime } from "@/lib/staff/time";
@@ -23,18 +24,15 @@ export function DischargeSummary({ admission: a }: Props) {
   ];
   return (
     <article className="mx-auto w-full max-w-[210mm] bg-white p-5 text-black shadow-sm sm:rounded-lg sm:p-8 print:rounded-none print:p-0 print:shadow-none">
-      <header className="flex items-start justify-between gap-4 border-b-2 border-black pb-3">
-        <div className="min-w-0">
-          <p className="text-xl font-extrabold leading-tight">{site.name}</p>
-          <p className="text-[11px] leading-snug">{site.address.full}</p>
-          <p className="text-[11px]">24/7 · {site.phone.display}</p>
-        </div>
-        <p className="shrink-0 text-right text-sm font-extrabold uppercase tracking-wider">
-          {a.status === "DISCHARGED" ? "Discharge summary" : "Admission record"}
-        </p>
-      </header>
+      <Letterhead
+        aside={
+          <p className="text-sm font-extrabold uppercase tracking-wider" style={{ color: printBrand.red }}>
+            {a.status === "DISCHARGED" ? "Discharge summary" : "Admission record"}
+          </p>
+        }
+      />
 
-      <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 border-b border-black/20 pb-3 text-sm sm:grid-cols-3">
+      <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 rounded-xl bg-[#faf6ee] p-3 text-sm sm:grid-cols-3">
         <Field label="Patient" value={`${p.name} · ${p.age ?? "–"} / ${sexLabel[p.sex]}`} />
         <Field label="UHID / IP no." value={`${p.uhid} · ${a.number}`} />
         <Field label="Consultant" value={`${a.doctor.name}${a.doctor.credential ? `, ${a.doctor.credential}` : ""}`} />
@@ -55,12 +53,13 @@ export function DischargeSummary({ admission: a }: Props) {
       </div>
 
       <footer className="mt-8 flex items-end justify-between text-xs">
-        <p>In case of fever, bleeding, severe pain or breathlessness, come to Emergency (24/7) or call {site.phone.display}.</p>
+        <p>In case of fever, bleeding, severe pain or breathlessness, come to Emergency (24 hours) or call {printBrand.phones}.</p>
         <p className="shrink-0 pl-6 text-right">
           <span className="block h-8" />
-          {a.doctor.name}
+          <span className="block border-t border-black/40 pt-1 font-semibold">{a.doctor.name}</span>
         </p>
       </footer>
+      <ServicesFooter />
     </article>
   );
 }

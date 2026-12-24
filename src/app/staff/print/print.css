@@ -7,4 +7,9 @@
   body {
     background: #fff !important;
   }
+  /* Keep the brand colours (logo strip, red badges) instead of letting the browser drop them. */
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }

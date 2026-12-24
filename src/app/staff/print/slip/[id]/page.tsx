@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { PrintControls } from "@/components/staff/print-controls";
 import { Qr } from "@/components/staff/qr";
 import { StaffLoading } from "@/components/staff/shell";
-import { site } from "@/config/site";
+import { Letterhead, ServicesFooter } from "@/components/staff/letterhead";
+import { printBrand } from "@/config/print";
 import { db } from "@/lib/db";
 import { WhatsAppLink } from "@/components/staff/whatsapp-link";
 import { slipMessage } from "@/lib/staff/messages";
@@ -41,58 +42,53 @@ async function Slip({ params }: Props) {
         />
       </PrintControls>
       <article className="mx-auto w-full max-w-[148mm] bg-white p-4 text-black shadow-sm sm:rounded-lg sm:p-6 print:rounded-none print:p-0 print:shadow-none">
-        <header className="flex items-start justify-between border-b-2 border-black pb-3">
-          <div>
-            <p className="text-xl font-extrabold leading-tight">{site.name}</p>
-            <p className="text-[11px] leading-snug">{site.address.full}</p>
-            <p className="text-[11px]">24/7 · {site.phone.display}</p>
-          </div>
-          <div className="text-right">
-            <p className="text-[10px] font-bold uppercase tracking-widest">
-              Token
-            </p>
-            <p className="font-mono text-5xl font-bold leading-none">
-              {visit.token}
-            </p>
-          </div>
-        </header>
+        <Letterhead
+          aside={
+            <div className="inline-flex flex-col items-center rounded-xl border-2 px-4 py-1.5" style={{ borderColor: printBrand.red }}>
+              <span className="text-[9px] font-bold uppercase tracking-[0.2em]" style={{ color: printBrand.red }}>
+                OP Token
+              </span>
+              <span className="font-mono text-4xl font-bold leading-none">{visit.token}</span>
+            </div>
+          }
+        />
 
-        <section className="mt-4 flex items-start justify-between gap-4">
-          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-            <dt className="font-semibold">Name</dt>
-            <dd className="text-base font-bold">{p.name}</dd>
-            <dt className="font-semibold">Age / Sex</dt>
-            <dd>
+        <p className="mt-3 text-center text-[11px] font-extrabold uppercase tracking-[0.3em]">Out-patient slip</p>
+
+        <section className="mt-2 flex items-stretch justify-between gap-4 rounded-xl bg-[#faf6ee] p-3">
+          <dl className="grid min-w-0 grid-cols-[auto_1fr] content-start gap-x-3 gap-y-1 text-[13px]">
+            <dt className="text-black/60">Name</dt>
+            <dd className="text-base font-bold leading-tight">{p.name}</dd>
+            <dt className="text-black/60">Age / Sex</dt>
+            <dd className="font-semibold">
               {p.age ?? "–"} / {sexLabel[p.sex]}
             </dd>
-            <dt className="font-semibold">Patient ID</dt>
+            <dt className="text-black/60">Patient ID</dt>
             <dd className="font-mono font-bold">{p.uhid}</dd>
-            <dt className="font-semibold">Mobile</dt>
+            <dt className="text-black/60">Mobile</dt>
             <dd className="font-mono">{p.phone}</dd>
-            <dt className="font-semibold">Doctor</dt>
-            <dd>
+            <dt className="text-black/60">Doctor</dt>
+            <dd className="font-semibold">
               {visit.doctor.name}
-              {visit.doctor.department ? (
-                <span className="block text-xs">{visit.doctor.department}</span>
-              ) : null}
+              {visit.doctor.department ? <span className="block text-xs font-normal">{visit.doctor.department}</span> : null}
             </dd>
-            <dt className="font-semibold">Date</dt>
+            <dt className="text-black/60">Date</dt>
             <dd>{formatDateTime(visit.checkedInAt)}</dd>
           </dl>
-          <div className="text-center">
-            <Qr value={slipUrl(origin, p.uhid)} size={112} />
-            <p className="mt-1 font-mono text-[10px]">{p.uhid}</p>
+          <div className="shrink-0 rounded-lg bg-white p-1.5 text-center">
+            <Qr value={slipUrl(origin, p.uhid)} size={96} />
+            <p className="mt-0.5 font-mono text-[9px]">{p.uhid}</p>
           </div>
         </section>
 
-        <section className="mt-5 min-h-[70mm] rounded border border-dashed border-black/40 p-3 text-xs text-black/50">
-          Doctor&apos;s notes
+        <section className="mt-3 min-h-[62mm] rounded-xl border border-black/25 p-3">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-black/45">Doctor&apos;s notes</p>
         </section>
 
-        <footer className="mt-3 text-center text-[10px] leading-snug">
-          Please keep this slip. Show it at the doctor, pharmacy and lab. Bring
-          it on every visit.
-        </footer>
+        <p className="mt-2 text-center text-[10px] leading-snug text-black/70">
+          Please keep this slip and show it at the doctor, pharmacy and lab on every visit.
+        </p>
+        <ServicesFooter />
       </article>
     </div>
   );

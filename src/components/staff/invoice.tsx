@@ -1,4 +1,5 @@
-import { site } from "@/config/site";
+import { printBrand } from "@/config/print";
+import { Letterhead } from "./letterhead";
 import type { Bill, BillItem, Patient, Payment } from "@/generated/prisma/client";
 import { totals } from "@/lib/staff/bill-math";
 import { amountInWords, rupees } from "@/lib/staff/money";
@@ -24,23 +25,20 @@ export function Invoice({ bill, context }: { bill: InvoiceBill; context?: string
       {bill.status === "CANCELLED" ? (
         <p className="pointer-events-none absolute inset-0 grid -rotate-12 place-items-center text-6xl font-black text-red-600/20">CANCELLED</p>
       ) : null}
-      <header className="flex items-start justify-between gap-3 border-b-2 border-black pb-3">
-        <div className="min-w-0">
-          <p className="text-xl font-extrabold leading-tight">{site.name}</p>
-          <p className="text-[11px] leading-snug">{site.address.full}</p>
-          <p className="text-[11px]">
-            {site.phone.display}
-            {gstin ? ` · GSTIN ${gstin}` : ""}
-          </p>
-        </div>
-        <div className="shrink-0 text-right">
-          <p className="text-xs font-bold uppercase tracking-wider">{title}</p>
-          <p className="font-mono text-sm font-bold">{bill.number}</p>
-          <p className="text-xs">{formatDateTime(bill.createdAt)}</p>
-        </div>
-      </header>
+      <Letterhead
+        aside={
+          <>
+            <p className="text-xs font-bold uppercase tracking-wider" style={{ color: printBrand.red }}>
+              {title}
+            </p>
+            <p className="font-mono text-sm font-bold">{bill.number}</p>
+            <p className="text-xs">{formatDateTime(bill.createdAt)}</p>
+            {gstin ? <p className="font-mono text-[10px]">GSTIN {gstin}</p> : null}
+          </>
+        }
+      />
 
-      <section className="mt-3 flex flex-wrap justify-between gap-2 border-b border-black/20 pb-3 text-sm">
+      <section className="mt-3 flex flex-wrap justify-between gap-2 rounded-xl bg-[#faf6ee] px-3 py-2 text-sm">
         <div>
           <p className="font-bold">{p.name}</p>
           <p className="font-mono text-xs">
@@ -122,6 +120,7 @@ export function Invoice({ bill, context }: { bill: InvoiceBill; context?: string
           Computer-generated bill.
         </p>
         <p className="text-right">
+          <span className="block font-semibold">For {printBrand.legalName}</span>
           <span className="block h-6" />
           Authorised signatory
         </p>
