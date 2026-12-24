@@ -275,29 +275,26 @@ export const KEYWORD_PLAN: { group: string; page: string; why: string; keywords:
 export const NEGATIVE_KEYWORDS: { label: string; words: string[] }[] = [
   {
     label: "Not looking for a hospital",
-    words: ["coffee", "cafe", "restaurant", "biryani", "hotel", "grand", "food", "veterinary", "dog"],
+    words: ["coffee", "cafe", "restaurant", "hotel", "grand", "food", "veterinary", "dog"],
   },
   {
     label: "Jobs & education",
-    words: ["job", "jobs", "vacancy", "salary", "recruitment", "course", "college", "admission", "training", "internship"],
+    words: ["job", "jobs", "vacancy", "salary", "course", "college"],
   },
   {
     label: "Free / government care",
-    words: ["free", "government", "govt", "esi", "uphc", "dispensary"],
+    words: ["free", "government", "esi", "uphc", "dispensary"],
   },
   {
     label: "Other hospitals & labs (far away)",
     words: [
       "kims",
       "yashoda",
-      "apollo",
       "care hospitals",
       "aig",
       "nims",
       "osmania",
-      "gandhi hospital",
       "fernandez",
-      "rainbow",
       "vijaya diagnostic",
       "tenet",
       "lucid",

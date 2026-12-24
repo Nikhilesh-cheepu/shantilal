@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { AlertTriangle, ArrowUpRight, CheckCircle2, CircleAlert, Lightbulb } from "lucide-react";
+import { AdsLive } from "@/components/staff/ads-live";
 import { CopyButton } from "@/components/staff/copy-button";
 import { StaffLoading, StaffShell } from "@/components/staff/shell";
 import { WebsiteTabs } from "@/components/staff/website-tabs";
@@ -60,10 +61,12 @@ async function Growth() {
     <StaffShell staff={me} title="Website & Google Ads" subtitle="Reports, research and what to fix next" active="/staff/website">
       <WebsiteTabs active="/staff/website/growth" />
 
+      <AdsLive className="mb-6" />
+
       <div className="mb-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <section className={cn(card, "min-w-0")}>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className={heading}>Google Ads report</h2>
+            <h2 className={heading}>Google Ads review (snapshot)</h2>
             <p className="text-xs text-muted">
               {ADS_SNAPSHOT.campaign} · since {ADS_SNAPSHOT.startedOn} · reviewed {ADS_SNAPSHOT.reviewedOn}
             </p>

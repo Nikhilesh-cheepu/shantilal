@@ -491,3 +491,30 @@ model SiteEvent {
 
   @@index([day])
 }
+
+/// Daily Google Ads campaign totals, pushed hourly by a Google Ads script to /api/ads/sync.
+model AdsDaily {
+  /// Account-timezone day as YYYY-MM-DD.
+  day          String
+  campaignId   String
+  campaignName String
+  impressions  Int
+  clicks       Int
+  costMicros   BigInt
+  conversions  Float
+  updatedAt    DateTime @updatedAt
+
+  @@id([day, campaignId])
+}
+
+/// Daily Google Ads results per conversion action (directions, calls, bookings, …).
+model AdsConversionDaily {
+  day            String
+  campaignId     String
+  action         String
+  category       String
+  allConversions Float
+  updatedAt      DateTime @updatedAt
+
+  @@id([day, campaignId, action])
+}
