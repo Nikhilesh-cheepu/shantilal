@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Phone, UserRound, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { LanguageButton } from "@/components/layout/language-switcher";
 import { StaffSwitch } from "@/components/staff/staff-hint";
 import { SocialLinks } from "@/components/ui/social-links";
 import { navLinks, site } from "@/config/site";
@@ -43,7 +44,9 @@ export function SiteHeader() {
             <Image src="/images/hospital-3d.png" alt="" fill sizes="44px" className="object-cover" loading="eager" />
           </span>
           <span className="whitespace-nowrap leading-tight">
-            <span className="block text-[1.05rem] font-extrabold tracking-tight">Shantilal Hospital</span>
+            <span translate="no" className="notranslate block text-[1.05rem] font-extrabold tracking-tight">
+              Shantilal Hospital
+            </span>
             <span className="eyebrow block !text-[0.6rem]">Bagh Amberpet · 24/7</span>
           </span>
         </Link>
@@ -69,6 +72,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <LanguageButton className="min-h-11 min-w-11 rounded-full border border-line bg-white px-3 text-sm hover:border-ink/20" />
           <StaffSwitch />
           <Link
             href="/my"

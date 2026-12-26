@@ -63,9 +63,13 @@ export const site = {
   },
 
   social: {
-    instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL ?? "https://www.instagram.com/shantilal.hospital/",
+    instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL ?? "https://www.instagram.com/shantilalhospital/",
+    instagramHandle: "shantilalhospital",
+    doctorInstagram: "https://www.instagram.com/dr.anishkumarjain/",
+    doctorInstagramHandle: "dr.anishkumarjain",
     facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL ?? "https://www.facebook.com/shantilal.hospital/",
     youtube: process.env.NEXT_PUBLIC_YOUTUBE_URL ?? "https://www.youtube.com/@dr.anishkumarjain",
+    youtubeChannelId: "UCUUQtKoZnDe7R4zLfrlqC2g",
   },
 
   googleAdsCustomerId: "6110933558",

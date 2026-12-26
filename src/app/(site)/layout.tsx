@@ -1,4 +1,5 @@
 import { JsonLd } from "@/components/ui/json-ld";
+import { LanguageSheet } from "@/components/layout/language-switcher";
 import { MobileActionBar } from "@/components/layout/mobile-action-bar";
 import { Motion } from "@/components/layout/motion";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -20,6 +21,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       </main>
       <SiteFooter />
       <MobileActionBar />
+      <LanguageSheet />
       <Motion />
       <JsonLd data={[hospitalSchema(), websiteSchema()]} />
     </>

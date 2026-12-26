@@ -6,7 +6,7 @@ export function MobileActionBar() {
     <div
       role="region"
       aria-label="Quick contact"
-      className="hide-while-typing fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-obsidian/95 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] backdrop-blur-xl md:hidden"
+      className="mobile-bar hide-while-typing fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-obsidian/95 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] backdrop-blur-xl md:hidden"
     >
       <div className="grid grid-cols-3 gap-2">
         <CtaLink kind="call" placement="mobile_bar" variant="btn btn-primary !px-3 !py-3 text-[0.8rem]">
