@@ -1,23 +1,49 @@
-import { CtaLink } from "@/components/ui/cta";
+"use client";
 
-/** Sticky bottom bar — mobile only. Three instant-conversion actions. */
+import { site } from "@/config/site";
+import { CtaLink } from "@/components/ui/cta";
+import { SocialIcon } from "@/components/ui/social-links";
+import { trackEvent } from "@/lib/analytics";
+
+const item = "btn !flex-col !gap-1 !rounded-2xl !px-0.5 !py-2 text-[0.68rem] leading-tight";
+
+const socials = [
+  { key: "instagram", label: "Instagram", href: site.social.instagram, color: "text-[#f77fb5]" },
+  { key: "youtube", label: "YouTube", href: site.social.youtube, color: "text-[#ff4d6a]" },
+] as const;
+
+/** Sticky bottom bar — mobile only. Contact actions plus the hospital's Instagram and YouTube. */
 export function MobileActionBar() {
   return (
     <div
       role="region"
       aria-label="Quick contact"
-      className="mobile-bar hide-while-typing fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-obsidian/95 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] backdrop-blur-xl md:hidden"
+      className="mobile-bar hide-while-typing fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-obsidian/95 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] backdrop-blur-xl md:hidden"
     >
-      <div className="grid grid-cols-3 gap-2">
-        <CtaLink kind="call" placement="mobile_bar" variant="btn btn-primary !px-3 !py-3 text-[0.8rem]">
-          Call Now
+      <div className="grid grid-cols-5 gap-1.5">
+        <CtaLink kind="call" placement="mobile_bar" variant={`${item} btn-primary`}>
+          Call
         </CtaLink>
-        <CtaLink kind="whatsapp" placement="mobile_bar" variant="btn btn-whatsapp !px-3 !py-3 text-[0.8rem]">
+        <CtaLink kind="whatsapp" placement="mobile_bar" variant={`${item} btn-whatsapp`}>
           WhatsApp
         </CtaLink>
-        <CtaLink kind="directions" placement="mobile_bar" variant="btn btn-light !px-3 !py-3 text-[0.8rem]">
+        <CtaLink kind="directions" placement="mobile_bar" variant={`${item} btn-light`}>
           Directions
         </CtaLink>
+        {socials.map((s) => (
+          <a
+            key={s.key}
+            href={s.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Shantilal Hospital on ${s.label}`}
+            onClick={() => trackEvent("social_click", { platform: s.key, placement: "mobile_bar", page_path: window.location.pathname })}
+            className={`${item} border border-white/15 bg-white/10 text-white hover:bg-white/20`}
+          >
+            <SocialIcon name={s.key} className={`size-4 shrink-0 ${s.color}`} />
+            {s.label}
+          </a>
+        ))}
       </div>
     </div>
   );
