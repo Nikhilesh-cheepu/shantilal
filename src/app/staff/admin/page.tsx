@@ -58,6 +58,12 @@ async function Admin() {
       actions={
         <>
         <Link
+          href="/staff/admin/ads"
+          className="inline-flex min-h-11 items-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white"
+        >
+          Google Ads report
+        </Link>
+        <Link
           href="/staff/admin/reports"
           className="inline-flex min-h-11 items-center rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-bold"
         >
