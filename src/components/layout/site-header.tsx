@@ -7,10 +7,15 @@ import { Menu, Phone, UserRound, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { LanguageButton } from "@/components/layout/language-switcher";
 import { StaffSwitch } from "@/components/staff/staff-hint";
-import { SocialLinks } from "@/components/ui/social-links";
+import { SocialIcon, SocialLinks } from "@/components/ui/social-links";
 import { navLinks, site } from "@/config/site";
-import { trackConversion } from "@/lib/analytics";
+import { trackConversion, trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
+
+const headerSocials = [
+  { key: "instagram", label: "Instagram", href: site.social.instagram, color: "text-[#d62976]" },
+  { key: "youtube", label: "YouTube", href: site.social.youtube, color: "text-[#ff0033]" },
+] as const;
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -60,7 +65,7 @@ export function SiteHeader() {
                 href={l.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "inline-flex items-center rounded-full px-3 py-2 text-sm font-semibold transition-colors hover:bg-ink/5 pointer-coarse:min-h-11 xl:px-4",
+                  "inline-flex items-center rounded-full px-3 py-2 text-sm font-semibold transition-colors hover:bg-ink/5 pointer-coarse:min-h-11 xl:px-3.5",
                   active ? "text-ink" : "text-muted",
                   l.href === "/emergency" && "text-red-700",
                 )}
@@ -72,15 +77,31 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <div className="hidden h-11 shrink-0 items-center rounded-full border border-line bg-white px-1 md:flex lg:hidden xl:flex">
+            {headerSocials.map((s) => (
+              <a
+                key={s.key}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Shantilal Hospital on ${s.label}`}
+                title={s.label}
+                onClick={() => trackEvent("social_click", { platform: s.key, placement: "header", page_path: pathname })}
+                className="grid size-9 place-items-center rounded-full transition hover:bg-ink/5"
+              >
+                <SocialIcon name={s.key} className={cn("size-[1.1rem]", s.color)} />
+              </a>
+            ))}
+          </div>
           <LanguageButton className="min-h-11 min-w-11 rounded-full border border-line bg-white px-3 text-sm hover:border-ink/20" />
           <StaffSwitch />
           <Link
             href="/my"
             aria-label="My records"
-            className="hidden min-h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-line bg-white px-3 xl:px-4 text-sm font-semibold hover:border-ink/20 md:inline-flex"
+            title="My records"
+            className="hidden size-11 shrink-0 items-center justify-center rounded-full border border-line bg-white hover:border-ink/20 md:inline-flex"
           >
             <UserRound className="size-4" aria-hidden />
-            <span className="lg:hidden xl:inline">My records</span>
           </Link>
           <a
             href={`tel:${site.phone.tel}`}
